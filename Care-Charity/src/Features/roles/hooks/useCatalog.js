@@ -14,8 +14,5 @@ export default function useCatalog() {
     staleTime: 10 * 60_000,
   });
 
-  return useMemo(
-    () => (data ? buildCatalog(data, language) : EMPTY),
-    [data, language],
-  );
+  return useMemo(() => (data ? buildCatalog(data, language) : EMPTY), [data, language]);
 }

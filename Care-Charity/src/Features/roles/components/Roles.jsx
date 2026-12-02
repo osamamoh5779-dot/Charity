@@ -1,42 +1,41 @@
-import { useCallback, useState } from "react";
+import { useCallback, useMemo } from "react";
+import { useNavigate } from "react-router";
 import { Plus } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
+import ExportMenu from "@/components/ExportMenu";
 import Button from "@/components/ui/Button";
+import useColumnVisibility from "@/hooks/useColumnVisibility";
+import useTableExport from "@/hooks/useTableExport";
+import { ROLE_COLUMNS, SURFACE_COLUMN_KEYS } from "../columns";
 import useCatalog from "../hooks/useCatalog";
 import useRoleFilters from "../hooks/useRoleFilters";
-import useRoles, { ALL_ROLES } from "../hooks/useRoles";
-import { countPermissions } from "../permissions";
-import RoleFormModal from "./RoleFormModal";
+import useRoles, { useLoadAllRoles } from "../hooks/useRoles";
+import { summarizeModules } from "../permissions";
 import RolesList from "./RolesList";
-import { useToast } from "@/hooks/useToast";
 
 export default function Roles() {
   const filters = useRoleFilters();
   const list = useRoles(filters.query);
   const modules = useCatalog();
-  const toast = useToast();
+  const navigate = useNavigate();
 
-  const [formRole, setFormRole] = useState(undefined);
-  const [newRoleId, setNewRoleId] = useState(null);
-  const closeForm = useCallback(() => setFormRole(undefined), []);
-  const openCreate = useCallback(() => setFormRole(null), []);
+  const openCreate = useCallback(() => navigate("/roles/new"), [navigate]);
+  const openShow = useCallback((role) => navigate(`/roles/${role.id}`), [navigate]);
+  const openEdit = useCallback((role) => navigate(`/roles/${role.id}/edit`), [navigate]);
 
-  const everyRole = useRoles(ALL_ROLES, { enabled: formRole !== undefined });
-  const formRoles = everyRole.roles.length ? everyRole.roles : list.roles;
-
-  const { clearSearch } = filters;
-  const handleCreated = useCallback(
-    (role) => {
-      setNewRoleId(role.id);
-      clearSearch();
-      toast.success(
-        "Role created",
-        `"${role.name}" is ready. Fine-tune its permissions on its card.`,
-      );
-    },
-    [clearSearch, toast],
+  const hasSurfaces = list.roles.some((r) => r.surfaces);
+  const columns = useMemo(
+    () => (hasSurfaces ? ROLE_COLUMNS : ROLE_COLUMNS.filter((c) => !SURFACE_COLUMN_KEYS.includes(c.key))),
+    [hasSurfaces],
   );
-  const openId = newRoleId ?? list.roles[0]?.id;
+  const visibility = useColumnVisibility(columns);
+  const loadAllRoles = useLoadAllRoles(filters.search);
+  const exporter = useTableExport({
+    filename: "roles",
+    title: "Roles & Permissions",
+    columns: visibility.visible,
+    load: async () => (await loadAllRoles()).map((role) => ({ ...role, summary: summarizeModules(modules, role.permissions) })),
+  });
 
   return (
     <div className="p-6 space-y-6">
@@ -45,31 +44,25 @@ export default function Roles() {
         title="Roles & Permissions"
         description="Define roles and control what each one is allowed to do across the platform"
         actions={
-          list.flags.is_store && (
-            <Button
-              leftIcon={<Plus className="h-4 w-4" />}
-              onClick={openCreate}
-            >
-              New Role
-            </Button>
-          )
+          <>
+            <ExportMenu visibility={visibility} exporter={exporter} disabled={list.loading || list.roles.length === 0} />
+            {list.flags.is_store && (
+              <Button leftIcon={<Plus className="h-4 w-4" />} onClick={openCreate}>
+                New Role
+              </Button>
+            )}
+          </>
         }
       />
 
       <RolesList
         list={list}
         filters={filters}
-        openId={openId}
-        onEdit={setFormRole}
+        modules={modules}
+        isVisible={visibility.isVisible}
+        onShow={openShow}
+        onEdit={openEdit}
         onCreate={openCreate}
-      />
-
-      <RoleFormModal
-        role={formRole}
-        roles={formRoles}
-        totalPermissions={countPermissions(modules)}
-        onClose={closeForm}
-        onCreated={handleCreated}
       />
     </div>
   );

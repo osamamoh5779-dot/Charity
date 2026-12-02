@@ -1,11 +1,7 @@
-import {
-  keepPreviousData,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { useCallback } from "react";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import useLanguage from "@/hooks/useLanguage";
-import { createRole, deleteRole, fetchRoles, updateRole } from "../api";
+import { createRole, deleteRole, fetchRole, fetchRoles, updateRole } from "../api";
 
 const EMPTY = [];
 
@@ -14,9 +10,7 @@ export const ALL_ROLES = Object.freeze({ search: "", showAll: true });
 export default function useRoles(filters, { enabled = true } = {}) {
   const language = useLanguage();
   const { search, showAll, page, limit } = filters;
-  const params = showAll
-    ? { search, showAll }
-    : { search, showAll, page, limit };
+  const params = showAll ? { search, showAll } : { search, showAll, page, limit };
 
   const query = useQuery({
     queryKey: ["roles", "list", params, language],
@@ -33,6 +27,27 @@ export default function useRoles(filters, { enabled = true } = {}) {
     loading: query.isPending,
     stale: query.isPlaceholderData,
     fetching: query.isFetching,
+    error: query.isError ? query.error.message : "",
+    reload: () => query.refetch(),
+  };
+}
+
+ 
+export const FLAGS_PROBE = Object.freeze({ search: "", showAll: false, page: 1, limit: 1 });
+
+ 
+export function useRole(id) {
+  const language = useLanguage();
+  const query = useQuery({
+    queryKey: ["roles", "detail", String(id), language],
+    queryFn: ({ signal }) => fetchRole(id, signal),
+    enabled: id != null,
+    gcTime: 0,
+    retry: false,
+  });
+  return {
+    role: query.data ?? null,
+    loading: query.isPending && query.fetchStatus !== "idle",
     error: query.isError ? query.error.message : "",
     reload: () => query.refetch(),
   };
@@ -58,26 +73,19 @@ export function useUpdateRole() {
   });
 }
 
-export function useSaveRolePermissions() {
+ 
+export function useLoadAllRoles(search) {
   const qc = useQueryClient();
-  return useMutation({
-    mutationFn: ({ role, ids }) => updateRole({ role, ids }),
-    onSuccess: (_saved, { role, keys, idByKey }) => {
-      const permissionIds = Object.fromEntries(
-        keys.map((k) => [k, idByKey[k]]),
-      );
-      qc.setQueriesData({ queryKey: ["roles", "list"] }, (old) => {
-        if (!old) return old;
-        return {
-          ...old,
-          roles: old.roles.map((r) =>
-            r.id === role.id ? { ...r, permissions: keys, permissionIds } : r,
-          ),
-        };
-      });
-      qc.invalidateQueries({ queryKey: ["roles"] });
-    },
-  });
+  const language = useLanguage();
+  return useCallback(async () => {
+    const params = { search, showAll: true };
+    const { roles } = await qc.fetchQuery({
+      queryKey: ["roles", "list", params, language],
+      queryFn: ({ signal }) => fetchRoles(params, signal),
+      staleTime: 5 * 60_000,
+    });
+    return roles;
+  }, [qc, language, search]);
 }
 
 export function useDeleteRole() {

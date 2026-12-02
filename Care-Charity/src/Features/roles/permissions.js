@@ -1,15 +1,13 @@
 import { Layers } from "lucide-react";
 import { ACTIONS, MODULE_META, getModuleIcon } from "./constants";
 
-const humanize = (s) =>
-  s.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase());
+const humanize = (s) => s.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase());
 
 const ARABIC = /[\u0600-\u06FF]/;
-
+// The API sometimes returns a module/screen name in Arabic even when English is active.
+// Fall back to a readable English name built from the stable module key.
 const localized = (text, key, language) =>
-  language === "en" && ARABIC.test(text ?? "")
-    ? humanize(key ?? text)
-    : (text ?? humanize(key ?? ""));
+  language === "en" && ARABIC.test(text ?? "") ? humanize(key ?? text) : (text ?? humanize(key ?? ""));
 
 const toPermission = (p) => ({
   id: p.id,
@@ -19,14 +17,12 @@ const toPermission = (p) => ({
   description: ACTIONS[p.display_name]?.description ?? "",
 });
 
-export function buildCatalog(
-  { resources = [], custom = [] } = {},
-  language = "en",
-) {
+export function buildCatalog({ resources = [], custom = [] } = {}, language = "en") {
   const modules = resources.map((r) => ({
     key: r.module,
     label: localized(r.module_name, r.module, language),
     description: MODULE_META[r.module]?.description ?? "",
+    scope: MODULE_META[r.module]?.scope ?? "",
     icon: getModuleIcon(r.module, r.module_name),
     permissions: r.permissions.map(toPermission),
   }));
@@ -36,23 +32,44 @@ export function buildCatalog(
       key: "other",
       label: "Other",
       description: "Standalone screens",
+      scope: "Standalone screens",
       icon: Layers,
-      permissions: custom.map((c) => ({
-        id: c.id,
-        key: c.name,
-        action: "custom",
-        label: localized(c.label, c.name, language),
-        description: "",
-      })),
+      permissions: custom.map((c) => ({ id: c.id, key: c.name, action: "custom", label: localized(c.label, c.name, language), description: "" })),
     });
   }
   return modules;
 }
 
 export const idsByKey = (modules) =>
-  Object.fromEntries(
-    modules.flatMap((m) => m.permissions.map((p) => [p.key, p.id])),
-  );
+  Object.fromEntries(modules.flatMap((m) => m.permissions.map((p) => [p.key, p.id])));
 
-export const countPermissions = (modules) =>
-  modules.reduce((n, m) => n + m.permissions.length, 0);
+export const countPermissions = (modules) => modules.reduce((n, m) => n + m.permissions.length, 0);
+
+export const CUSTOM_KEY = "other";
+
+// The catalog merges standalone screens into an "other" module. The editor shows them on their own tab.
+export function splitCatalog(modules) {
+  return {
+    resources: modules.filter((m) => m.key !== CUSTOM_KEY),
+    custom: modules.find((m) => m.key === CUSTOM_KEY) ?? null,
+  };
+}
+
+export const permissionKeys = (modules) => modules.flatMap((m) => m.permissions.map((p) => p.key));
+
+export const moduleStatus = (granted, total) => (granted === 0 ? "None" : granted === total ? "Full" : `${granted}/${total}`);
+
+// How much of each module (and of everything) a role has been granted.
+export function summarizeModules(modules, keys) {
+  const have = new Set(keys);
+  const perModule = modules.map((module) => ({
+    module,
+    total: module.permissions.length,
+    granted: module.permissions.filter((p) => have.has(p.key)).length,
+  }));
+  return {
+    perModule,
+    total: perModule.reduce((n, m) => n + m.total, 0),
+    granted: perModule.reduce((n, m) => n + m.granted, 0),
+  };
+}

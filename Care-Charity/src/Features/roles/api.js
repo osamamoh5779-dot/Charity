@@ -1,5 +1,15 @@
 import { api, unwrap } from "@/services/http";
 
+const SURFACE_FIELDS = { web: "can_login_web", mobile: "can_login_mobile" };
+const flag = (v) => (v == null ? true : Number(v) !== 0 && v !== false);
+
+ 
+function surfacesOf(raw, detail) {
+  const web = detail?.[SURFACE_FIELDS.web] ?? raw[SURFACE_FIELDS.web];
+  const mobile = detail?.[SURFACE_FIELDS.mobile] ?? raw[SURFACE_FIELDS.mobile];
+  return web == null && mobile == null ? null : { web: flag(web), mobile: flag(mobile) };
+}
+
 function mapRole(raw, detail = raw) {
   const perms = detail?.permissions ?? [];
   return {
@@ -8,17 +18,13 @@ function mapRole(raw, detail = raw) {
     name: raw.display_name,
     description: raw.description ?? "",
     users_count: raw.users_count ?? 0,
+    surfaces: surfacesOf(raw, detail),
     permissions: perms.map((p) => p.name),
     permissionIds: Object.fromEntries(perms.map((p) => [p.name, p.id])),
   };
 }
 
-export function rolesListParams({
-  search = "",
-  showAll = false,
-  page = 1,
-  limit = 10,
-} = {}) {
+export function rolesListParams({ search = "", showAll = false, page = 1, limit = 10 } = {}) {
   const params = { all_data: showAll ? 0 : 1 };
   if (!showAll) Object.assign(params, { page, limit });
   const q = search.trim();
@@ -40,16 +46,11 @@ function mapMeta(meta) {
 }
 
 export async function fetchRoles(query, signal) {
-  const body = unwrap(
-    await api.get("/admin/roles", { params: rolesListParams(query), signal }),
-  );
+  const body = unwrap(await api.get("/admin/roles", { params: rolesListParams(query), signal }));
   const rows = Array.isArray(body) ? body : body.data;
 
   const details = await Promise.all(
-    rows.map(
-      async (r) =>
-        unwrap(await api.get(`/admin/roles/${r.id}`, { signal })).role,
-    ),
+    rows.map(async (r) => unwrap(await api.get(`/admin/roles/${r.id}`, { signal })).role),
   );
   return {
     roles: rows.map((r, i) => mapRole(r, details[i])),
@@ -58,27 +59,32 @@ export async function fetchRoles(query, signal) {
   };
 }
 
-export async function createRole({ key, name, description, ids }) {
+export async function fetchRole(id, signal) {
+  const { role } = unwrap(await api.get(`/admin/roles/${id}`, { signal }));
+  return mapRole(role);
+}
+
+const surfaceBody = (surfaces) =>
+  surfaces && { [SURFACE_FIELDS.web]: !!surfaces.web, [SURFACE_FIELDS.mobile]: !!surfaces.mobile };
+
+export async function createRole({ key, name, description, ids, surfaces }) {
   const res = await api.post("/admin/roles", {
     name: key,
     display_name: name,
     description,
     permissions: ids,
+    ...surfaceBody(surfaces),
   });
   return mapRole(unwrap(res).role);
 }
 
-export async function updateRole({
-  role,
-  name = role.name,
-  description = role.description,
-  ids,
-}) {
+export async function updateRole({ role, name = role.name, description = role.description, ids, surfaces }) {
   const res = await api.put(`/admin/roles/${role.id}`, {
     name: role.key,
     display_name: name,
     description,
     ...(ids && { permissions: ids }),
+    ...surfaceBody(surfaces),
   });
   return mapRole(unwrap(res).role);
 }
