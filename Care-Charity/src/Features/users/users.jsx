@@ -1,531 +1,226 @@
-import { useMemo, useState } from "react";
-import {
-  LuUsers,
-  LuSearch,
-  LuDownload,
-  LuBan,
-  LuChevronLeft,
-  LuChevronRight,
-} from "react-icons/lu";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Plus } from "lucide-react";
 
-// Initial Users
-const initialUsers = [
-  {
-    id: 1,
-    name: "Elena Vance",
-    email: "elena.v@wecare-ngo.org",
-    type: "Admin",
-    role: "Super Admin",
-    active: true,
-    last: "2 mins ago",
-  },
-  {
-    id: 2,
-    name: "Kareem Nabil",
-    email: "k.nabil@wecare.org",
-    type: "Admin",
-    role: "Admin",
-    active: true,
-    last: "14 mins ago",
-  },
-  {
-    id: 3,
-    name: "Sarah El-Sayed",
-    email: "sarah@wecare.org",
-    type: "Volunteer",
-    role: "Volunteer",
-    active: true,
-    last: "2h ago",
-  },
-  {
-    id: 4,
-    name: "Ahmed Mostafa",
-    email: "ahmed@field.org",
-    type: "Volunteer",
-    role: "Volunteer",
-    active: false,
-    last: "Yesterday",
-  },
-  {
-    id: 5,
-    name: "Tarek Mahmoud",
-    email: "tarek@donors.org",
-    type: "Donor",
-    role: "Donor",
-    active: true,
-    last: "3 days ago",
-  },
-];
+import ExportMenu from "@/Components/ExportMenu";
+import PageHeader from "@/Components/PageHeader";
+import Button from "@/Components/ui/Button";
+import ConfirmDialog from "@/Components/ui/ConfirmDialog";
+import Modal from "@/Components/ui/Modal";
+import { TablePagination } from "@/Components/ui/Table";
+import useColumnVisibility from "@/hooks/useColumnVisibility";
+import useTableExport from "@/hooks/useTableExport";
+import { useToast } from "@/hooks/useToast";
 
-// Generate 337 Extra Users
-const extraUsers = Array.from({ length: 337 }, (_, i) => {
-  const type = i < 12 ? "Admin" : i < 334 ? "Volunteer" : "Donor";
+import AddUserModal from "./AddNewMember";
+import UsersStats from "./components/UsersStats";
+import UsersTable from "./components/UsersTable";
+import UsersToolbar from "./components/UsersToolbar";
+import { USER_COLUMNS } from "./columns";
+import useUserFilters from "./hooks/useUserFilters";
+import useUsers, {
+  useDeleteUser,
+  useLoadAllUsers,
+  useRestoreUser,
+  useToggleUserStatus,
+  useUser,
+  useUserStats,
+} from "./hooks/useUsers";
 
-  return {
-    id: i + 6,
-    name: `User ${i + 6}`,
-    email: `user${i + 6}@wecare.org`,
-    type,
-    role: type === "Admin" ? "Admin" : type,
-    active: true,
-    last: "Recently",
-  };
-});
+const count = (n) => n.toLocaleString("en-US");
 
-const allInitialUsers = [...initialUsers, ...extraUsers];
-
-export default function UsersPage() {
-  const [users, setUsers] = useState(allInitialUsers);
-
-  const [search, setSearch] = useState("");
-  const [type, setType] = useState("All");
-  const [status, setStatus] = useState("All");
-  const [page, setPage] = useState(1);
-
-  // Add User Modal
-  const [showModal, setShowModal] = useState(false);
-
-  const [newUser, setNewUser] = useState({
-    name: "",
-    email: "",
-    type: "Volunteer",
-  });
-
-  // Filter Users
-  const filteredUsers = useMemo(() => {
-    return users.filter((user) => {
-      const matchesSearch = `${user.name} ${user.email}`
-        .toLowerCase()
-        .includes(search.toLowerCase());
-
-      const matchesType = type === "All" || user.type === type;
-
-      const matchesStatus =
-        status === "All" || (status === "Active" ? user.active : !user.active);
-
-      return matchesSearch && matchesType && matchesStatus;
-    });
-  }, [users, search, type, status]);
-
-  // Pagination
-  const pageSize = 5;
-
-  const pageCount = Math.max(1, Math.ceil(filteredUsers.length / pageSize));
-
-  const displayedUsers = filteredUsers.slice(
-    (page - 1) * pageSize,
-    page * pageSize,
-  );
-
-  // Statistics
-  const activeUsers = users.filter((u) => u.active).length;
-
-  const admins = users.filter((u) => u.type === "Admin" && u.active).length;
-
-  const volunteers = users.filter(
-    (u) => u.type === "Volunteer" && u.active,
-  ).length;
-
-  // Toggle User Status
-  function toggleStatus(id) {
-    setUsers((oldUsers) =>
-      oldUsers.map((user) =>
-        user.id === id ? { ...user, active: !user.active } : user,
-      ),
-    );
-  }
-
-  // Add New User
-  function handleAddUser(e) {
-    e.preventDefault();
-
-    const user = {
-      id: Date.now(),
-      name: newUser.name.trim(),
-      email: newUser.email.trim(),
-      type: newUser.type,
-      role: newUser.type,
-      active: true,
-      last: "Just now",
-    };
-
-    setUsers((oldUsers) => [user, ...oldUsers]);
-
-    setNewUser({
-      name: "",
-      email: "",
-      type: "Volunteer",
-    });
-
-    setPage(1);
-    setSearch("");
-    setType("All");
-    setStatus("All");
-    setShowModal(false);
-  }
-
-  // Export Users
-  function exportUsers() {
-    const rows = [
-      ["Name", "Email", "Type", "Role", "Status"],
-      ...filteredUsers.map((u) => [
-        u.name,
-        u.email,
-        u.type,
-        u.role,
-        u.active ? "Active" : "Inactive",
-      ]),
-    ];
-
-    const csv = rows
-      .map((row) =>
-        row.map((value) => `"${String(value).replace(/"/g, '""')}"`).join(","),
-      )
-      .join("\n");
-
-    const blob = new Blob(["\uFEFF" + csv], {
-      type: "text/csv;charset=utf-8;",
-    });
-
-    const url = URL.createObjectURL(blob);
-
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "users.csv";
-    link.click();
-
-    URL.revokeObjectURL(url);
-  }
-
+// تحميل بيانات المستخدم كاملة قبل فتح فورم التعديل
+function EditUserModal({ id, onClose, onSaved }) {
+  const { user, loading, error, reload } = useUser(id);
+  if (user) return <AddUserModal key={user.id} user={user} onClose={onClose} onSaved={onSaved} />;
   return (
-    <section className="p-6 text-ink-strong">
-      {/* Page Header */}
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="mb-3 text-xs text-ink-muted">
-            System <span className="px-2">›</span> Users
-          </p>
-
-          <h1 className="text-2xl font-bold text-ink">Users</h1>
-
-          <p className="mt-1 text-sm text-ink-muted">
-            Manage system members and user accounts
-          </p>
-        </div>
-
-        {/* Header Buttons */}
-        <div className="flex gap-3">
-          <button
-            onClick={exportUsers}
-            className="flex h-10 items-center gap-2 rounded-lg border border-border bg-card px-4 text-sm"
-          >
-            <LuDownload size={16} />
-            Export
-          </button>
-
-          <button
-            onClick={() => setShowModal(true)}
-            className="flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-white"
-          >
-            + Add User
-          </button>
-        </div>
-      </div>
-
-      {/* Statistics */}
-      <div className="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {[
-          {
-            label: "Total Users",
-            value: users.length,
-            Icon: LuUsers,
-          },
-          {
-            label: "Active Users",
-            value: activeUsers,
-            Icon: LuUsers,
-          },
-          {
-            label: "Administrators",
-            value: admins,
-            Icon: LuUsers,
-          },
-          {
-            label: "Volunteers",
-            value: volunteers,
-            Icon: LuUsers,
-          },
-        ].map(({ label, value, Icon }) => (
-          <div
-            key={label}
-            className="rounded-xl border border-border bg-card p-5"
-          >
-            <div className="flex justify-between text-sm text-ink-secondary">
-              {label}
-              <Icon size={19} className="text-primary" />
-            </div>
-
-            <h2 className="mt-3 text-3xl font-bold text-ink">{value}</h2>
-          </div>
-        ))}
-      </div>
-
-      {/* Users Table */}
-      <div className="overflow-hidden rounded-xl border border-border bg-card">
-        {/* Table Header */}
-        <div className="flex flex-wrap items-center justify-between gap-3 p-5">
-          <div>
-            <h2 className="font-bold text-ink">All Users</h2>
-
-            <p className="mt-1 text-xs text-ink-muted">
-              View and manage user accounts
-            </p>
-          </div>
-
-          <span className="rounded-full bg-card-hover px-3 py-1 text-xs">
-            {filteredUsers.length} Users
-          </span>
-        </div>
-
-        {/* Search and Filters */}
-        <div className="flex flex-wrap gap-3 px-5 pb-4">
-          {/* Search */}
-          <div className="flex h-10 min-w-52 flex-1 items-center gap-2 rounded-lg border border-border px-3">
-            <LuSearch size={17} />
-
-            <input
-              className="w-full bg-transparent text-sm outline-none"
-              placeholder="Search users..."
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-            />
-          </div>
-
-          {/* Type Filter */}
-          <select
-            className="h-10 rounded-lg border border-border bg-card px-3 text-sm"
-            value={type}
-            onChange={(e) => {
-              setType(e.target.value);
-              setPage(1);
-            }}
-          >
-            <option value="All">All Types</option>
-            <option value="Admin">Admin</option>
-            <option value="Volunteer">Volunteer</option>
-            <option value="Donor">Donor</option>
-          </select>
-
-          {/* Status Filter */}
-          <select
-            className="h-10 rounded-lg border border-border bg-card px-3 text-sm"
-            value={status}
-            onChange={(e) => {
-              setStatus(e.target.value);
-              setPage(1);
-            }}
-          >
-            <option value="All">All Statuses</option>
-            <option value="Active">Active</option>
-            <option value="Inactive">Inactive</option>
-          </select>
-        </div>
-
-        {/* Table */}
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[750px] text-left text-sm">
-            <thead className="bg-card-hover text-xs text-ink-muted">
-              <tr>
-                <th className="p-4">User</th>
-                <th className="p-4">Type</th>
-                <th className="p-4">Role</th>
-                <th className="p-4">Status</th>
-                <th className="p-4">Last Active</th>
-                <th className="p-4">Actions</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {displayedUsers.map((user) => (
-                <tr key={user.id} className="border-t border-border">
-                  <td className="p-4">
-                    <b className="block text-ink-strong">{user.name}</b>
-
-                    <small className="text-ink-muted">{user.email}</small>
-                  </td>
-
-                  <td className="p-4">{user.type}</td>
-
-                  <td className="p-4">{user.role}</td>
-
-                  <td className="p-4">
-                    <span
-                      className={
-                        user.active ? "text-success" : "text-ink-muted"
-                      }
-                    >
-                      ● {user.active ? "Active" : "Inactive"}
-                    </span>
-                  </td>
-
-                  <td className="p-4 text-ink-muted">{user.last}</td>
-
-                  <td className="p-4">
-                    <button
-                      onClick={() => toggleStatus(user.id)}
-                      title="Change status"
-                      className="rounded-md border border-border p-2 hover:text-primary"
-                    >
-                      {user.active ? <LuBan size={16} /> : <span>✓</span>}
-                    </button>
-                  </td>
-                </tr>
-              ))}
-
-              {displayedUsers.length === 0 && (
-                <tr>
-                  <td colSpan="6" className="p-8 text-center text-ink-muted">
-                    No users found.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        {/* Pagination */}
-        <div className="flex items-center justify-between border-t border-border p-4 text-xs text-ink-muted">
-          <span>
-            Showing {filteredUsers.length ? (page - 1) * pageSize + 1 : 0} to{" "}
-            {Math.min(page * pageSize, filteredUsers.length)} of{" "}
-            {filteredUsers.length}
-          </span>
-
-          <div className="flex items-center gap-3">
-            <button
-              disabled={page === 1}
-              onClick={() => setPage((p) => p - 1)}
-              className="rounded border border-border p-1 disabled:opacity-30"
-            >
-              <LuChevronLeft size={17} />
-            </button>
-            {page} / {pageCount}
-            <button
-              disabled={page === pageCount}
-              onClick={() => setPage((p) => p + 1)}
-              className="rounded border border-border p-1 disabled:opacity-30"
-            >
-              <LuChevronRight size={17} />
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Add User Modal */}
-      {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="w-full max-w-md rounded-xl border border-border bg-card p-6">
-            {/* Modal Header */}
-            <div className="mb-5 flex items-center justify-between">
-              <h2 className="text-xl font-bold text-ink">Add New User</h2>
-
-              <button
-                onClick={() => setShowModal(false)}
-                className="text-xl text-ink-muted"
-              >
-                ×
-              </button>
-            </div>
-
-            {/* Modal Form */}
-            <form onSubmit={handleAddUser} className="space-y-4">
-              {/* Name */}
-              <div>
-                <label className="mb-2 block text-sm text-ink-muted">
-                  Full Name
-                </label>
-
-                <input
-                  required
-                  value={newUser.name}
-                  onChange={(e) =>
-                    setNewUser({
-                      ...newUser,
-                      name: e.target.value,
-                    })
-                  }
-                  className="h-10 w-full rounded-lg border border-border bg-transparent px-3"
-                  placeholder="Enter full name"
-                />
-              </div>
-
-              {/* Email */}
-              <div>
-                <label className="mb-2 block text-sm text-ink-muted">
-                  Email
-                </label>
-
-                <input
-                  required
-                  type="email"
-                  value={newUser.email}
-                  onChange={(e) =>
-                    setNewUser({
-                      ...newUser,
-                      email: e.target.value,
-                    })
-                  }
-                  className="h-10 w-full rounded-lg border border-border bg-transparent px-3"
-                  placeholder="Enter email"
-                />
-              </div>
-
-              {/* User Type */}
-              <div>
-                <label className="mb-2 block text-sm text-ink-muted">
-                  User Type
-                </label>
-
-                <select
-                  value={newUser.type}
-                  onChange={(e) =>
-                    setNewUser({
-                      ...newUser,
-                      type: e.target.value,
-                    })
-                  }
-                  className="h-10 w-full rounded-lg border border-border bg-card px-3"
-                >
-                  <option value="Admin">Admin</option>
-                  <option value="Volunteer">Volunteer</option>
-                  <option value="Donor">Donor</option>
-                </select>
-              </div>
-
-              {/* Modal Buttons */}
-              <div className="flex justify-end gap-3 pt-3">
-                <button
-                  type="button"
-                  onClick={() => setShowModal(false)}
-                  className="rounded-lg border border-border px-4 py-2"
-                >
-                  Cancel
-                </button>
-
-                <button
-                  type="submit"
-                  className="rounded-lg bg-primary px-4 py-2 font-semibold text-white"
-                >
-                  Add User
-                </button>
-              </div>
-            </form>
-          </div>
+    <Modal open onClose={onClose} title="Edit User" size="sm">
+      {loading ? (
+        <p className="m-0 text-sm text-ink-secondary" role="status">
+          Loading user…
+        </p>
+      ) : (
+        <div className="text-center">
+          <p className="m-0 text-sm text-ink">Couldn't load this user</p>
+          <p className="mb-0 mt-1 text-xs text-ink-secondary">{error}</p>
+          <Button variant="secondary" size="sm" className="mt-4" onClick={reload}>
+            Retry
+          </Button>
         </div>
       )}
-    </section>
+    </Modal>
+  );
+}
+
+export default function Users() {
+  const toast = useToast();
+  const filters = useUserFilters();
+  const list = useUsers(filters.query);
+  const { stats, loading: statsLoading } = useUserStats();
+
+  const toggle = useToggleUserStatus();
+  const restore = useRestoreUser();
+  const remove = useDeleteUser();
+
+  const [editor, setEditor] = useState(null); // null | { id: null } لإضافة | { id } لتعديل
+  const [pendingDelete, setPendingDelete] = useState(null);
+  const [busyId, setBusyId] = useState(null);
+
+  // الصلاحيات من response القايمة. لو السيرفر مبعتش flags بنعرض الأزرار والسيرفر هو اللي بيرفض
+  const flagsKnown = Object.keys(list.flags).length > 0;
+  const can = (flag) => (flagsKnown ? list.flags[flag] === true : !list.loading);
+
+  // التصدير: كل النتائج بنفس الفلاتر (من غير الترقيم)
+  const { search, type, status, trashed } = filters.query;
+  const exportQuery = useMemo(() => ({ search, type, status, trashed }), [search, type, status, trashed]);
+  const loadAll = useLoadAllUsers(exportQuery);
+  const visibility = useColumnVisibility(USER_COLUMNS);
+  const exporter = useTableExport({
+    filename: "users",
+    title: "Users",
+    columns: visibility.visible,
+    load: loadAll,
+  });
+
+  // لو الصفحة بقت أكبر من عدد الصفحات (بعد حذف مثلاً) نرجع لآخر صفحة
+  const { meta, stale } = list;
+  const { page, setPage } = filters;
+  useEffect(() => {
+    if (!meta || stale) return;
+    const last = Math.max(meta.totalPages, 1);
+    if (page > last) setPage(last, { replace: true });
+  }, [meta, stale, page, setPage]);
+
+  const onToggle = (user) => {
+    setBusyId(user.id);
+    toggle.mutate(user.id, {
+      onSuccess: () => toast.success(user.active ? "User deactivated" : "User activated", user.name),
+      onError: (e) => toast.error("Couldn't change the status", e.message),
+      onSettled: () => setBusyId(null),
+    });
+  };
+
+  const onRestore = (user) => {
+    setBusyId(user.id);
+    restore.mutate(user.id, {
+      onSuccess: () => toast.success("User restored", user.name),
+      onError: (e) => toast.error("Couldn't restore the user", e.message),
+      onSettled: () => setBusyId(null),
+    });
+  };
+
+  const resetDelete = remove.reset;
+  // ثابتة بين الـ renders عشان Modal وConfirmDialog ميعيدوش تركيز الـ focus
+  const closeDelete = useCallback(() => {
+    setPendingDelete(null);
+    resetDelete();
+  }, [resetDelete]);
+  const confirmDelete = () => {
+    if (!pendingDelete) return;
+    remove.mutate(pendingDelete.id, {
+      onSuccess: () => {
+        toast.success("User deleted", pendingDelete.name);
+        closeDelete();
+      },
+    });
+  };
+
+  const onSaved = (saved, isNew) => {
+    toast.success(isNew ? "User created" : "User updated", saved?.name);
+    setEditor(null);
+  };
+
+  const closeEditor = useCallback(() => setEditor(null), []);
+  const lastPage = Math.max(meta?.totalPages ?? 1, 1);
+
+  return (
+    <div className="space-y-6 p-6">
+      <PageHeader
+        breadcrumb={["System", "Users"]}
+        title="Users"
+        description="Manage system members and user accounts"
+        actions={
+          <>
+            <ExportMenu visibility={visibility} exporter={exporter} disabled={list.loading || list.users.length === 0} />
+            {can("is_store") && (
+              <Button leftIcon={<Plus className="h-4 w-4" aria-hidden="true" />} onClick={() => setEditor({ id: null })}>
+                Add User
+              </Button>
+            )}
+          </>
+        }
+      />
+
+      <UsersStats stats={stats} loading={statsLoading} />
+
+      <UsersToolbar filters={filters} />
+
+      <div className="overflow-hidden rounded-xl border border-border bg-card">
+        <div className="flex flex-wrap items-center justify-between gap-3 p-5">
+          <div>
+            <h2 className="m-0 font-bold text-ink">All Users</h2>
+            <p aria-live="polite" className="mb-0 mt-1 text-xs text-ink-muted">
+              {list.loading
+                ? "Loading users…"
+                : meta
+                  ? `Showing ${count(meta.from)}–${count(meta.to)} of ${count(meta.total)} users`
+                  : `${count(list.users.length)} users`}
+            </p>
+          </div>
+        </div>
+
+        <UsersTable
+          users={list.users}
+          loading={list.loading}
+          stale={list.stale}
+          error={list.error}
+          onRetry={list.reload}
+          isVisible={visibility.isVisible}
+          can={can}
+          busyId={busyId}
+          onEdit={(u) => setEditor({ id: u.id })}
+          onToggle={onToggle}
+          onDelete={setPendingDelete}
+          onRestore={onRestore}
+        />
+
+        {meta && list.users.length > 0 && (
+          <TablePagination
+            page={meta.page}
+            lastPage={lastPage}
+            total={meta.total}
+            pageSize={meta.perPage}
+            onChange={setPage}
+            numbered
+            bordered
+            previousLabel="Previous"
+            nextLabel="Next"
+            summary={
+              <span>
+                Page {meta.page} of {lastPage}
+              </span>
+            }
+          />
+        )}
+      </div>
+
+      {editor &&
+        (editor.id == null ? (
+          <AddUserModal onClose={closeEditor} onSaved={onSaved} />
+        ) : (
+          <EditUserModal id={editor.id} onClose={closeEditor} onSaved={onSaved} />
+        ))}
+
+      <ConfirmDialog
+        open={!!pendingDelete}
+        title="Delete user"
+        message="This user will be removed from the list. You can restore them later from the deleted users view."
+        subject={pendingDelete?.name}
+        confirmLabel="Delete user"
+        loading={remove.isPending}
+        error={remove.isError ? remove.error.message : ""}
+        onConfirm={confirmDelete}
+        onClose={closeDelete}
+      />
+    </div>
   );
 }

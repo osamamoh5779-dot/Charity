@@ -1,352 +1,282 @@
-
 import { useState } from "react";
+import { UserPlus } from "lucide-react";
 
-import {
-  FaUserPlus,
-  FaHandHoldingHeart,
-  FaHeart,
-  FaInfoCircle,
-  FaTimes,
-} from "react-icons/fa";
+import Button from "@/Components/ui/Button";
+import Checkbox from "@/Components/ui/Checkbox";
+import InfoBanner from "@/Components/ui/InfoBanner";
+import Input from "@/Components/ui/Input";
+import Modal from "@/Components/ui/Modal";
+import Select from "@/Components/ui/Select";
+import Switch from "@/Components/ui/Switch";
+import { cn } from "@/utils/cn";
 
-import {
-  BsShieldLock,
-  BsShieldCheck,
-} from "react-icons/bs";
+import { ADMIN_TYPES, GENDERS, LOCALES, PASSWORD_MIN, TYPE_META, TYPE_ORDER } from "./constants";
+import { useCreateUser, useUpdateUser, useUserFormOptions } from "./hooks/useUsers";
 
-const roles = [
-  {
-    id: "super-admin",
-    name: "Super Admin",
-    users: "2 users",
-    description: "Full access to all modules, billing and security",
-    icon: BsShieldLock,
-  },
-  {
-    id: "admin",
-    name: "Admin",
-    users: "12 users",
-    description: "Staff operations, donations review, and case management",
-    icon: BsShieldCheck,
-    default: true,
-  },
-  {
-    id: "volunteer",
-    name: "Volunteer",
-    users: "324 users",
-    description: "Field submissions and mobile app access",
-    icon: FaHandHoldingHeart,
-  },
-  {
-    id: "donor",
-    name: "Donor",
-    users: "4 users",
-    description: "Donor portal access and donation receipt history",
-    icon: FaHeart,
-  },
-];
+const FORM_ID = "user-form";
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export default function AddUserModal({ onClose, onAddUser }) {
-  const [formData, setFormData] = useState({
-    fullName: "",
-    email: "",
-    phone: "",
-    role: "admin",
-    sendInvitation: true,
-  });
+/**
+ * فورم إضافة وتعديل مستخدم.
+ *  - بدون user: إضافة. ومعاه user: تعديل (الباسورد اختياري).
+ *  - onSaved(user, isNew) بيتنادى بعد النجاح.
+ */
+export default function AddUserModal({ user = null, onClose, onSaved }) {
+  const isNew = !user;
+  const { options, loading: optionsLoading, error: optionsError } = useUserFormOptions();
+  const create = useCreateUser();
+  const update = useUpdateUser();
+  const mutation = isNew ? create : update;
 
+  const [form, setForm] = useState(() => ({
+    full_name: user?.name ?? "",
+    type: user?.type ?? "admin",
+    email: user?.email ?? "",
+    phone: user?.phone ?? "",
+    password: "",
+    confirm_password: "",
+    roles: (user?.roles ?? []).map((r) => r.id),
+    active: user?.active ?? true,
+    is_notify: user?.isNotify ?? true,
+    locale: user?.locale ?? "en",
+    gender: user?.gender ?? "",
+    birth_date: user?.birthDate ?? "",
+  }));
   const [errors, setErrors] = useState({});
 
-  const handleChange = (e) => {
-    const { name, value, type, checked } = e.target;
+  // الأنواع المسموح بيها (من السيرفر)، ولو النوع الحالي مش منهم ناخد أول واحد
+  const fallbackTypes = TYPE_ORDER.map((value) => ({ value, label: TYPE_META[value].label }));
+  const types = options?.types ?? (optionsError ? fallbackTypes : []);
+  const type = types.length === 0 || types.some((t) => t.value === form.type) ? form.type : types[0].value;
+  const isAdminType = ADMIN_TYPES.includes(type);
 
-    setFormData((prev) => ({
-      ...prev,
-      [name]: type === "checkbox" ? checked : value,
-    }));
+  const serverErrors = mutation.error?.fieldErrors;
+  const fieldError = (f) => errors[f] ?? serverErrors?.[f]?.[0];
+  const generalError = mutation.isError && !serverErrors ? mutation.error.message : "";
 
-    setErrors((prev) => ({
-      ...prev,
-      [name]: "",
-    }));
+  const patch = (changes) => {
+    setForm((f) => ({ ...f, ...changes }));
+    setErrors((er) => {
+      const next = { ...er };
+      for (const k of Object.keys(changes)) delete next[k];
+      return next;
+    });
+    if (mutation.isError) mutation.reset();
   };
+  const onText = (field) => (e) => patch({ [field]: e.target.value });
 
-  const handleSubmit = (e) => {
+  const toggleRole = (id, on) =>
+    patch({ roles: on ? [...form.roles, id] : form.roles.filter((r) => r !== id) });
+
+  const submit = (e) => {
     e.preventDefault();
+    const errs = {};
+    const email = form.email.trim();
 
-    const newErrors = {};
-
-    if (!formData.fullName.trim()) {
-      newErrors.fullName = "Full name is required";
+    if (!form.full_name.trim()) errs.full_name = "Full name is required";
+    if (!email) {
+      if (isAdminType) errs.email = "Email is required for admin accounts";
+    } else if (!EMAIL_RE.test(email)) errs.email = "Please enter a valid email";
+    if (!form.phone.trim()) errs.phone = "Phone number is required";
+    if (isNew || form.password) {
+      if (form.password.length < PASSWORD_MIN) errs.password = `Use at least ${PASSWORD_MIN} characters`;
+      if (form.confirm_password !== form.password) errs.confirm_password = "Passwords do not match";
     }
 
-    if (!formData.email.trim()) {
-      newErrors.email = "Email address is required";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      newErrors.email = "Please enter a valid email";
-    }
+    setErrors(errs);
+    if (Object.keys(errs).length) return;
 
-    if (!formData.phone.trim()) {
-      newErrors.phone = "Phone number is required";
-    }
-
-    if (Object.keys(newErrors).length > 0) {
-      setErrors(newErrors);
-      return;
-    }
-
-    const userData = {
-      ...formData,
-      countryCode: "+20",
-    };
-
-    onAddUser?.(userData);
-
-    if (!onAddUser) {
-      console.log("New User:", userData);
-    }
-
-    onClose?.();
+    const values = { ...form, type };
+    const onSuccess = (saved) => onSaved?.(saved, isNew);
+    if (isNew) create.mutate(values, { onSuccess });
+    else update.mutate({ id: user.id, values }, { onSuccess });
   };
-
-  const inputClass =
-    "w-full h-[46px] rounded-xl border border-[#566174] bg-[#080e1a] px-4 text-[15px] text-white placeholder:text-[#6d7686] outline-none transition focus:border-[#2dd4bf] focus:ring-2 focus:ring-[#2dd4bf]/10";
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#020817]/80 p-3 backdrop-blur-[5px] sm:p-5"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onClose?.();
-      }}
+    <Modal
+      open
+      onClose={onClose}
+      title={isNew ? "Add New User" : "Edit User"}
+      subtitle={isNew ? "Create an account and choose its type" : user.email || user.name}
+      icon={UserPlus}
+      footer={
+        <>
+          <Button variant="ghost" onClick={onClose} disabled={mutation.isPending}>
+            Cancel
+          </Button>
+          <Button type="submit" form={FORM_ID} loading={mutation.isPending}>
+            {isNew ? "Add User" : "Save changes"}
+          </Button>
+        </>
+      }
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        className="flex max-h-[95vh] w-full max-w-[560px] flex-col overflow-hidden rounded-[26px] border border-[#1b273b] bg-[#11192b] shadow-2xl shadow-black/50"
-      >
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#1d293c] px-6 py-5 sm:px-7">
-          <div className="flex items-center gap-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#174052] bg-[#0d2031] text-[#2dd4bf]">
-              <FaUserPlus size={21} />
-            </div>
+      <form id={FORM_ID} onSubmit={submit} noValidate className="space-y-5">
+        {generalError && <InfoBanner variant="error">{generalError}</InfoBanner>}
+        {optionsError && (
+          <InfoBanner variant="warning">
+            Couldn't load the form options. The default user types are shown and roles are unavailable.
+          </InfoBanner>
+        )}
 
-            <div>
-              <h2 className="text-[17px] font-semibold text-white">
-                Add New User
-              </h2>
-              <p className="mt-1 text-sm text-[#c0c9d8]">
-                Invite a team member or assign an account role
-              </p>
-            </div>
+        {/* Type */}
+        <fieldset className="m-0 border-0 p-0">
+          <legend className="mb-1.5 text-xs font-medium text-ink-secondary">
+            User type <span className="ms-1 text-primary">*</span>
+          </legend>
+
+          <div className="grid gap-2.5 sm:grid-cols-2">
+            {types.map((t) => {
+              const meta = TYPE_META[t.value];
+              const Icon = meta?.icon;
+              const selected = type === t.value;
+              return (
+                <label
+                  key={t.value}
+                  className={cn(
+                    "flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition",
+                    selected ? "border-primary/40 bg-card-hover" : "border-transparent bg-canvas hover:border-border-light",
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name="type"
+                    value={t.value}
+                    checked={selected}
+                    onChange={() => patch({ type: t.value })}
+                    className="mt-1 h-4 w-4 shrink-0 accent-primary"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <span className="text-sm font-semibold text-ink">{meta?.label ?? t.label}</span>
+                    {meta && <p className="m-0 mt-0.5 text-xs leading-5 text-ink-secondary">{meta.description}</p>}
+                  </div>
+                  {Icon && <Icon aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-ink-secondary" />}
+                </label>
+              );
+            })}
+            {optionsLoading && types.length === 0 && (
+              <p className="m-0 text-xs text-ink-secondary">Loading user types…</p>
+            )}
           </div>
+          {fieldError("type") && <p className="mt-1.5 text-[11px] text-danger">{fieldError("type")}</p>}
+        </fieldset>
 
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg p-2 text-[#d5dce8] transition hover:bg-[#263247] hover:text-white"
-          >
-            <FaTimes size={18} />
-          </button>
+        {/* Roles (admin only) */}
+        {type === "admin" && (
+          <fieldset className="m-0 border-0 p-0">
+            <legend className="mb-1.5 text-xs font-medium text-ink-secondary">Roles</legend>
+            {options?.roles?.length ? (
+              <div className="grid gap-2 rounded-xl bg-canvas p-3 sm:grid-cols-2">
+                {options.roles.map((r) => (
+                  <Checkbox
+                    key={r.value}
+                    label={r.label}
+                    checked={form.roles.includes(r.value)}
+                    onChange={(e) => toggleRole(r.value, e.target.checked)}
+                  />
+                ))}
+              </div>
+            ) : (
+              <p className="m-0 text-xs text-ink-secondary">
+                {optionsLoading ? "Loading roles…" : "No roles available."}
+              </p>
+            )}
+            <p className="mb-0 mt-1.5 text-[11px] text-ink-muted">An admin can only access what their roles allow.</p>
+            {fieldError("roles") && <p className="mt-1.5 text-[11px] text-danger">{fieldError("roles")}</p>}
+          </fieldset>
+        )}
+
+        <Input
+          label="Full Name"
+          required
+          name="full_name"
+          value={form.full_name}
+          onChange={onText("full_name")}
+          placeholder="e.g. Dr. Omar Farooq"
+          error={fieldError("full_name")}
+        />
+
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Input
+            label="Email Address"
+            required={isAdminType}
+            type="email"
+            name="email"
+            value={form.email}
+            onChange={onText("email")}
+            placeholder="omar.farooq@wecare.org"
+            hint={isAdminType ? undefined : "Optional for volunteers and donors"}
+            error={fieldError("email")}
+          />
+          <Input
+            label="Phone Number"
+            required
+            type="tel"
+            name="phone"
+            value={form.phone}
+            onChange={onText("phone")}
+            placeholder="01012345678"
+            error={fieldError("phone")}
+          />
         </div>
 
-        {/* Form */}
-        <form
-          onSubmit={handleSubmit}
-          className="overflow-y-auto px-6 py-6 sm:px-7"
-        >
-          {/* Full Name */}
-          <div className="mb-5">
-            <label className="mb-2 block text-[15px] font-medium text-[#e3e9f2]">
-              Full Name *
-            </label>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Input
+            label="Password"
+            required={isNew}
+            type="password"
+            name="password"
+            autoComplete="new-password"
+            value={form.password}
+            onChange={onText("password")}
+            hint={isNew ? `At least ${PASSWORD_MIN} characters` : "Leave empty to keep the current password"}
+            error={fieldError("password")}
+          />
+          <Input
+            label="Confirm Password"
+            required={isNew}
+            type="password"
+            name="confirm_password"
+            autoComplete="new-password"
+            value={form.confirm_password}
+            onChange={onText("confirm_password")}
+            error={fieldError("confirm_password")}
+          />
+        </div>
 
-            <input
-              type="text"
-              name="fullName"
-              value={formData.fullName}
-              onChange={handleChange}
-              placeholder="e.g. Dr. Omar Farooq"
-              className={`${inputClass} ${
-                errors.fullName ? "border-red-500" : ""
-              }`}
-            />
+        <div className="grid gap-5 sm:grid-cols-3">
+          <Select label="Language" name="locale" value={form.locale} onChange={onText("locale")} error={fieldError("locale")}>
+            {LOCALES.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </Select>
+          <Select label="Gender" name="gender" value={form.gender} onChange={onText("gender")} error={fieldError("gender")}>
+            {GENDERS.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </Select>
+          <Input
+            label="Birth date"
+            type="date"
+            name="birth_date"
+            value={form.birth_date}
+            onChange={onText("birth_date")}
+            error={fieldError("birth_date")}
+          />
+        </div>
 
-            {errors.fullName && (
-              <p className="mt-1 text-xs text-red-400">
-                {errors.fullName}
-              </p>
-            )}
-          </div>
-
-          {/* Email */}
-          <div className="mb-5">
-            <label className="mb-2 block text-[15px] font-medium text-[#e3e9f2]">
-              Email Address *
-            </label>
-
-            <input
-              type="email"
-              name="email"
-              value={formData.email}
-              onChange={handleChange}
-              placeholder="omar.farooq@wecare.org"
-              className={`${inputClass} ${
-                errors.email ? "border-red-500" : ""
-              }`}
-            />
-
-            {errors.email && (
-              <p className="mt-1 text-xs text-red-400">
-                {errors.email}
-              </p>
-            )}
-          </div>
-
-          {/* Phone */}
-          <div className="mb-3">
-            <label className="mb-2 block text-[15px] font-medium text-[#e3e9f2]">
-              Phone Number / WhatsApp *
-            </label>
-
-            <div className="flex gap-2">
-              <div className="flex h-[46px] shrink-0 items-center gap-2 rounded-xl bg-[#080e1a] px-3 text-sm font-semibold text-white">
-                <span className="text-xl">🇪🇬</span>
-                +20
-              </div>
-
-              <input
-                type="tel"
-                name="phone"
-                value={formData.phone}
-                onChange={handleChange}
-                placeholder="010 1234 5678"
-                className={`${inputClass} ${
-                  errors.phone ? "border-red-500" : ""
-                }`}
-              />
-            </div>
-
-            {errors.phone && (
-              <p className="mt-1 text-xs text-red-400">
-                {errors.phone}
-              </p>
-            )}
-
-            <p className="mt-2 flex items-center gap-1.5 text-sm text-[#d4dbe6]">
-              <FaInfoCircle size={14} />
-              Required for field volunteers and case submitters
-            </p>
-          </div>
-
-          {/* Assign Role */}
-          <div className="mt-7">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-[15px] font-medium text-[#e3e9f2]">
-                Assign Role *
-              </h3>
-
-              <span className="text-sm text-[#d1d8e5]">
-                Select one access clearance
-              </span>
-            </div>
-
-            <div className="space-y-2.5">
-              {roles.map((role) => {
-                const Icon = role.icon;
-                const selected = formData.role === role.id;
-
-                return (
-                  <label
-                    key={role.id}
-                    className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-3 transition-all sm:p-3.5 ${
-                      selected
-                        ? "border-[#23364c] bg-[#172338]"
-                        : "border-transparent bg-[#080e1a] hover:border-[#34445c]"
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="role"
-                      value={role.id}
-                      checked={selected}
-                      onChange={handleChange}
-                      className="mt-1 h-4 w-4 shrink-0 accent-blue-600"
-                    />
-
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                        <span className="text-[15px] font-semibold text-[#e8edf6]">
-                          {role.name}
-                        </span>
-
-                        <span className="text-sm text-[#e1e7f1]">
-                          {role.users}
-                        </span>
-
-                        {role.default && (
-                          <span className="rounded bg-[#273449] px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-[#dce5f2]">
-                            DEFAULT
-                          </span>
-                        )}
-                      </div>
-
-                      <p className="mt-1 text-sm leading-5 text-[#d1d9e6]">
-                        {role.description}
-                      </p>
-                    </div>
-
-                    <Icon
-                      size={19}
-                      className="mt-0.5 shrink-0 text-[#e0e8f4]"
-                    />
-                  </label>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Invitation */}
-          <label className="mt-6 flex cursor-pointer items-start gap-3 rounded-2xl bg-[#080e1a] p-3.5 transition hover:bg-[#0b1424]">
-            <input
-              type="checkbox"
-              name="sendInvitation"
-              checked={formData.sendInvitation}
-              onChange={handleChange}
-              className="mt-1 h-[18px] w-[18px] accent-blue-600"
-            />
-
-            <div>
-              <p className="text-[15px] font-medium text-[#e8edf6]">
-                Send Invitation Email
-              </p>
-
-              <p className="mt-1 text-sm text-[#d1d9e6]">
-                Send an invitation with password setup link
-              </p>
-            </div>
-          </label>
-
-          {/* Footer */}
-          <div className="mt-6 flex items-center justify-end gap-3 border-t border-[#202c40] pt-5">
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-xl px-5 py-3 text-sm font-medium text-[#9ba6b8] transition hover:bg-[#263247] hover:text-white"
-            >
-              Cancel
-            </button>
-
-            <button
-              type="submit"
-              className="flex items-center gap-2 rounded-xl bg-[#27cbbb] px-5 py-3 text-sm font-bold text-[#062b31] shadow-lg shadow-teal-500/20 transition hover:bg-[#36ddcb] active:scale-95"
-            >
-              <FaUserPlus size={16} />
-              Add User
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <div className="flex flex-wrap gap-x-8 gap-y-3 rounded-xl bg-canvas p-3.5">
+          <Switch label="Account active" checked={form.active} onChange={(e) => patch({ active: e.target.checked })} />
+          <Switch
+            label="Send notifications"
+            checked={form.is_notify}
+            onChange={(e) => patch({ is_notify: e.target.checked })}
+          />
+        </div>
+      </form>
+    </Modal>
   );
 }
