@@ -31,6 +31,7 @@ export const router = createBrowserRouter([
             ErrorBoundary: RouteError,
             children: [
               { index: true, Component: HomeRedirect },
+             
               {
                 Component: RequireAccess,
                 children: [

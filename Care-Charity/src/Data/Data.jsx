@@ -1,21 +1,25 @@
-import { 
-  LuLayoutDashboard, 
-  LuFolderOpen, 
-  LuHandCoins, 
-  LuUsers, 
-  LuTrendingUp, 
-  LuCreditCard, 
-  LuArrowLeftRight, 
-  LuBot, 
-  LuFileText, 
-  LuHistory, 
-  LuUserCog, 
+import {
+  LuLayoutDashboard,
+  LuFolderOpen,
+  LuHandCoins,
+  LuUsers,
+  LuTrendingUp,
+  LuCreditCard,
+  LuArrowLeftRight,
+  LuBot,
+  LuFileText,
+  LuHistory,
+  LuUserCog,
   LuSettings,
-  LuShieldCheck
+  LuShieldCheck,
+  LuMapPin,
+  LuHeartHandshake,
+  LuHouse,  
 } from "react-icons/lu";
 
 export const themepage = "light";
 
+ 
 export const sidebarItems = [
   {
     label: "Overview",
@@ -87,5 +91,51 @@ export const sidebarItems = [
     label: "Settings",
     path: "/settings",
     icon: LuSettings,
+  },
+];
+
+
+const homeItem = { label: "Home", path: "/home", icon: LuHouse };
+
+const newGroups = [
+  {
+    label: "Administration",
+    icon: LuSettings,
+    children: [
+      { label: "Users", path: "/users" },
+      { label: "Roles", path: "/roles" },
+      { label: "Permissions", path: "/permissions" },
+    ],
+  },
+  {
+    label: "Locations",
+    icon: LuMapPin,
+    children: [
+      { label: "Cities", path: "/locations/cities" },
+      { label: "Regions", path: "/locations/regions" },
+    ],
+  },
+  {
+    label: "Case Management",
+    icon: LuHeartHandshake,
+    children: [
+      { label: "Assistances", path: "/case-management/assistances" },
+      { label: "Beneficiary Profiles", path: "/case-management/beneficiaries" },
+      { label: "Case Categories", path: "/case-management/categories" },
+    ],
+  },
+];
+
+
+const movedToAdministration = ["/users", "/roles"];
+const remainingItems = sidebarItems.filter(
+  (item) => !movedToAdministration.includes(item.path),
+);
+
+
+export const sidebarSections = [
+  {
+    title: "General",
+    items: [homeItem, ...newGroups, ...remainingItems],
   },
 ];

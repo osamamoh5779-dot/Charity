@@ -18,6 +18,7 @@ function mapRole(raw, detail = raw) {
     name: raw.display_name,
     description: raw.description ?? "",
     users_count: raw.users_count ?? 0,
+    permissions_count: raw.permissions_count ?? 0,
     surfaces: surfacesOf(raw, detail),
     permissions: perms.map((p) => p.name),
     permissionIds: Object.fromEntries(perms.map((p) => [p.name, p.id])),
@@ -46,14 +47,13 @@ function mapMeta(meta) {
 }
 
 export async function fetchRoles(query, signal) {
-  const body = unwrap(await api.get("/admin/roles", { params: rolesListParams(query), signal }));
+  const body = unwrap(
+    await api.get("/admin/roles", { params: rolesListParams(query), signal }),
+  );
   const rows = Array.isArray(body) ? body : body.data;
 
-  const details = await Promise.all(
-    rows.map(async (r) => unwrap(await api.get(`/admin/roles/${r.id}`, { signal })).role),
-  );
   return {
-    roles: rows.map((r, i) => mapRole(r, details[i])),
+    roles: rows.map((r) => mapRole(r)),
     flags: body.permissions ?? {},
     meta: Array.isArray(body) ? null : mapMeta(body.meta),
   };

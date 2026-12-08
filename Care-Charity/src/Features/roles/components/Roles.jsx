@@ -11,7 +11,7 @@ import { ROLE_COLUMNS, SURFACE_COLUMN_KEYS } from "../columns";
 import useCatalog from "../hooks/useCatalog";
 import useRoleFilters from "../hooks/useRoleFilters";
 import useRoles, { useLoadAllRoles } from "../hooks/useRoles";
-import { summarizeModules } from "../permissions";
+
 import RolesList from "./RolesList";
 
 export default function Roles() {
@@ -35,7 +35,7 @@ export default function Roles() {
     filename: "roles",
     title: tr("Roles & Permissions"),
     columns: visibility.visible,
-    load: async () => (await loadAllRoles()).map((role) => ({ ...role, summary: summarizeModules(modules, role.permissions) })),
+    load: loadAllRoles,
   });
 
   return (
