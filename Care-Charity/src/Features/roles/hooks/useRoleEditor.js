@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useCallback, useMemo, useState } from "react";
 import useFormState from "@/hooks/useFormState";
 import { idsByKey, permissionKeys } from "../permissions";
@@ -73,11 +74,11 @@ export default function useRoleEditor(role, modules, template = null) {
 
   const submit = (onDone) => {
     const errs = {};
-    if (isNew && !SLUG_RE.test(form.key)) errs.key = "Use lowercase letters, numbers and underscores only";
-    if (!form.name.trim()) errs.name = "Display name is required";
-    if (form.name.trim().length > MAX_TEXT) errs.name = `Display name can be at most ${MAX_TEXT} characters`;
-    if (form.description.trim().length > MAX_TEXT) errs.description = `Description can be at most ${MAX_TEXT} characters`;
-    if (!surfaces.web && !surfaces.mobile) errs.surfaces = "Choose at least one place users with this role can sign in";
+    if (isNew && !SLUG_RE.test(form.key)) errs.key = tr("Use lowercase letters, numbers and underscores only");
+    if (!form.name.trim()) errs.name = tr("Display name is required");
+    if (form.name.trim().length > MAX_TEXT) errs.name = tr("Display name can be at most {n} characters", { n: MAX_TEXT });
+    if (form.description.trim().length > MAX_TEXT) errs.description = tr("Description can be at most {n} characters", { n: MAX_TEXT });
+    if (!surfaces.web && !surfaces.mobile) errs.surfaces = tr("Choose at least one place users with this role can sign in");
     setErrors(errs);
     if (Object.keys(errs).length) return;
 

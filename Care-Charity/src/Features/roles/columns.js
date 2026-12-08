@@ -1,6 +1,7 @@
+import { tr } from "@/i18n";
 import { moduleStatus } from "./permissions";
 
-const yesNo = (v) => (v ? "Yes" : "No");
+const yesNo = (v) => tr(v ? "Yes" : "No");
 
  
 export const SURFACE_COLUMN_KEYS = ["web", "mobile"];
@@ -12,7 +13,7 @@ export const ROLE_COLUMNS = [
   { key: "web", header: "Web dashboard", value: (r) => yesNo(r.surfaces?.web) },
   { key: "mobile", header: "Mobile app", value: (r) => yesNo(r.surfaces?.mobile) },
   { key: "users", header: "Users", value: (r) => r.users_count },
-  { key: "permissions", header: "Permissions", value: (r) => `${r.summary.granted} of ${r.summary.total}` },
+  { key: "permissions", header: "Permissions", value: (r) => tr("{granted} of {total}", r.summary) },
   {
     key: "modules",
     header: "Modules",

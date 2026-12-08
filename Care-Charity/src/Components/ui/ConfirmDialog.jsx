@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { Trash2 } from "lucide-react";
@@ -11,8 +12,8 @@ export default function ConfirmDialog({
   title,
   message,
   subject,
-  confirmLabel = "Delete",
-  cancelLabel = "Cancel",
+  confirmLabel = tr("Delete"),
+  cancelLabel = tr("Cancel"),
   loading = false,
   error = "",
 }) {

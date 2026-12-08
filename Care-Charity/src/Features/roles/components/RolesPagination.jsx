@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { motion } from "framer-motion";
 import Button from "@/components/ui/Button";
@@ -6,13 +7,13 @@ import { buildPageItems } from "../pagination";
 export default function RolesPagination({ page, totalPages, onChange }) {
   return (
     <motion.nav
-      aria-label="Roles pagination"
+      aria-label={tr("Roles pagination")}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       className="flex flex-col items-center justify-between gap-3 pt-1 sm:flex-row"
     >
       <p className="m-0 text-xs text-ink-muted tnum">
-        Page {page} of {totalPages}
+        {tr("Page")}{" "}{page}{" "}{tr("of")}{" "}{totalPages}
       </p>
 
       <div className="flex flex-wrap items-center justify-center gap-1.5">
@@ -23,7 +24,7 @@ export default function RolesPagination({ page, totalPages, onChange }) {
           disabled={page <= 1}
           onClick={() => onChange(page - 1)}
         >
-          Previous
+          {tr("Previous")}
         </Button>
 
         {buildPageItems(page, totalPages).map((item, i) =>
@@ -36,7 +37,7 @@ export default function RolesPagination({ page, totalPages, onChange }) {
               key={item}
               size="sm"
               variant={item === page ? "primary" : "secondary"}
-              aria-label={`Page ${item}`}
+              aria-label={`${tr("Page")} ${item}`}
               aria-current={item === page ? "page" : undefined}
               className="min-w-8 tnum"
               onClick={() => item !== page && onChange(item)}
@@ -53,7 +54,7 @@ export default function RolesPagination({ page, totalPages, onChange }) {
           disabled={page >= totalPages}
           onClick={() => onChange(page + 1)}
         >
-          Next
+          {tr("Next")}
         </Button>
       </div>
     </motion.nav>

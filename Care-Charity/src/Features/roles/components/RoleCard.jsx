@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { memo, useMemo } from "react";
 import { Eye, Monitor, Pencil, Smartphone, Trash2 } from "lucide-react";
 import { cn } from "@/utils/cn";
@@ -15,7 +16,6 @@ const TONES = {
   warning: { glow: "bg-amber-500/25", from: "from-amber-500/15", icon: "from-amber-500/35 to-amber-500/5 text-amber-300 shadow-amber-500/25" },
   neutral: { glow: "bg-primary/25", from: "from-primary/15", icon: "from-primary/35 to-primary/5 text-primary-light shadow-primary/25" },
 };
-const plural = (n, word) => `${n.toLocaleString("en-US")} ${word}${n === 1 ? "" : "s"}`;
 
 function ModuleSummary({ label, granted, total }) {
   const none = granted === 0;
@@ -71,7 +71,7 @@ function RoleCard({ role, modules, flags, isVisible, onShow, onEdit, onDelete })
               {isVisible("role") && <h3 className="m-0 text-xl font-bold tracking-tight text-ink">{role.name}</h3>}
               {isVisible("users") && (
                 <Badge size="sm" className="font-semibold">
-                  {plural(role.users_count, "user")}
+                  {tr("Users: {count}", { count: role.users_count.toLocaleString("en-US") })}
                 </Badge>
               )}
             </div>
@@ -79,12 +79,12 @@ function RoleCard({ role, modules, flags, isVisible, onShow, onEdit, onDelete })
             <div className="mt-2 flex flex-wrap gap-1.5">
               {isVisible("web") && role.surfaces?.web && (
                 <Badge size="xs" variant="info" icon={Monitor}>
-                  Web dashboard
+                  {tr("Web dashboard")}
                 </Badge>
               )}
               {isVisible("mobile") && role.surfaces?.mobile && (
                 <Badge size="xs" variant="info" icon={Smartphone}>
-                  Mobile app
+                  {tr("Mobile app")}
                 </Badge>
               )}
             </div>
@@ -95,7 +95,7 @@ function RoleCard({ role, modules, flags, isVisible, onShow, onEdit, onDelete })
           <div aria-hidden="true" className="flex flex-col gap-1.5 lg:w-64">
             <div className="flex items-center justify-between text-[13px] font-medium">
               <span className="rounded-full border border-border bg-sidebar px-2.5 py-0.5 text-ink-secondary">
-                <strong className="font-semibold text-primary-light tnum">{granted}</strong> of {total} permissions enabled
+                <strong className="font-semibold text-primary-light tnum">{granted}</strong>{" "}{tr("of")}{" "}{total}{" "}{tr("permissions enabled")}
               </span>
               <span className="text-xs font-semibold text-primary-light tnum">{percent}%</span>
             </div>
@@ -106,12 +106,12 @@ function RoleCard({ role, modules, flags, isVisible, onShow, onEdit, onDelete })
         <div className="flex items-center gap-2 self-end lg:self-center">
           {onShow && (
             <Button variant="secondary" leftIcon={<Eye className="h-4 w-4" />} onClick={() => onShow(role)}>
-              Show
+              {tr("Show")}
             </Button>
           )}
           {flags.is_update && (
             <Button variant="secondary" leftIcon={<Pencil className="h-4 w-4" />} onClick={() => onEdit(role)}>
-              Edit
+              {tr("Edit")}
             </Button>
           )}
           {flags.is_delete && (
@@ -121,10 +121,10 @@ function RoleCard({ role, modules, flags, isVisible, onShow, onEdit, onDelete })
               size="md"
               label={
                 role.key === "admin"
-                  ? "System role, can't be deleted"
+                  ? tr("System role, can't be deleted")
                   : role.users_count > 0
-                    ? "Remove this role from its users first"
-                    : "Delete role"
+                    ? tr("Remove this role from its users first")
+                    : tr("Delete role")
               }
               disabled={role.key === "admin" || role.users_count > 0}
               onClick={() => onDelete(role)}
@@ -144,7 +144,7 @@ function RoleCard({ role, modules, flags, isVisible, onShow, onEdit, onDelete })
           {Channel && (
             <span className="flex items-center gap-1.5 rounded-full border border-border bg-ink/[0.03] px-3 py-1 text-xs font-medium text-ink-secondary">
               <Channel aria-hidden="true" className="h-3.5 w-3.5 text-primary-light" />
-              {style.channel.label}
+              {tr(style.channel.label)}
             </span>
           )}
         </div>

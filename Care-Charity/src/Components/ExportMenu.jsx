@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { ChevronDown, Copy, Download, Eye, FileSpreadsheet, FileText, Printer } from "lucide-react";
 import Button from "@/components/ui/Button";
 import DropdownMenu from "@/components/ui/DropdownMenu";
@@ -10,7 +11,7 @@ function ExportTrigger(props) {
       rightIcon={<ChevronDown className="h-4 w-4" />}
       {...props}
     >
-      Export
+      {tr("Export")}
     </Button>
   );
 }
@@ -21,16 +22,16 @@ export default function ExportMenu({ visibility, exporter, disabled }) {
   const lastVisible = toggleable.filter((c) => visibility.isVisible(c.key)).length === 1;
 
   const items = [
-    { label: "Print", icon: Printer, onSelect: () => exporter.run("print") },
-    { label: "Excel", icon: FileSpreadsheet, onSelect: () => exporter.run("excel") },
-    { label: "Pdf", icon: FileText, onSelect: () => exporter.run("pdf") },
-    { label: "Copy", icon: Copy, onSelect: () => exporter.run("copy") },
+    { label: tr("Print"), icon: Printer, onSelect: () => exporter.run("print") },
+    { label: tr("Excel"), icon: FileSpreadsheet, onSelect: () => exporter.run("excel") },
+    { label: tr("Pdf"), icon: FileText, onSelect: () => exporter.run("pdf") },
+    { label: tr("Copy"), icon: Copy, onSelect: () => exporter.run("copy") },
     {
-      label: "Show/hide",
+      label: tr("Show/hide"),
       icon: Eye,
       items: toggleable.map((c) => {
         const checked = visibility.isVisible(c.key);
-        return { label: c.header, checked, keepOpen: true, disabled: checked && lastVisible, onSelect: () => visibility.toggle(c.key) };
+        return { label: tr(c.header), checked, keepOpen: true, disabled: checked && lastVisible, onSelect: () => visibility.toggle(c.key) };
       }),
     },
   ];
@@ -43,7 +44,7 @@ export default function ExportMenu({ visibility, exporter, disabled }) {
           {message}
         </span>
       )}
-      <DropdownMenu label="Export" trigger={ExportTrigger} triggerProps={{ loading: exporter.pending, disabled }} items={items} />
+      <DropdownMenu label={tr("Export")} trigger={ExportTrigger} triggerProps={{ loading: exporter.pending, disabled }} items={items} />
     </>
   );
 }

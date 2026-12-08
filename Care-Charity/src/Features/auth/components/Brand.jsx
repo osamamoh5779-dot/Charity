@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { Link } from "react-router";
 import { Heart } from "lucide-react";
 
@@ -9,8 +10,8 @@ export default function Brand() {
       </span>
 
       <span className="max-[420px]:hidden">
-        <span className="block text-xl font-bold tracking-tight text-ink">We Care</span>
-        <span className="block text-[10px] tracking-[0.19em] text-ink-muted">CHARITY OPERATIONS</span>
+        <span className="block text-xl font-bold tracking-tight text-ink">{tr("We Care")}</span>
+        <span className="block text-[10px] tracking-[0.19em] text-ink-muted">{tr("CHARITY OPERATIONS")}</span>
       </span>
     </Link>
   );

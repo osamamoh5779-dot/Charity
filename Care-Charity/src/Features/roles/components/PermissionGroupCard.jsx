@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { memo, useId, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/utils/cn";
@@ -6,7 +7,7 @@ import IconButton from "@/components/ui/IconButton";
 import Switch from "@/components/ui/Switch";
 
 const humanize = (s) => s.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase());
-const tileLabel = (perm) => (perm.action === "custom" ? perm.label : humanize(perm.action));
+const tileLabel = (perm) => (perm.action === "custom" ? perm.label : tr(humanize(perm.action)));
 const stop = (e) => e.stopPropagation();
 
 function PermissionTile({ group, perm, checked, disabled, onToggle }) {
@@ -70,12 +71,12 @@ function PermissionGroupCard({ module, enabled, editable, onChange, defaultOpen 
 
         <div className="flex items-center gap-3" onClick={stop}>
           <span className="rounded-full border border-border bg-sidebar px-2.5 py-1 text-[11px] font-medium text-ink-secondary tnum">
-            <span className={granted ? "text-primary-light" : undefined}>{granted}</span> / {keys.length} selected
+            <span className={granted ? "text-primary-light" : undefined}>{granted}</span> / {keys.length}{" "}{tr("selected")}
           </span>
           <span className="flex items-center gap-2 rounded-lg border border-border bg-sidebar px-2.5 py-1.5">
-            <span className="text-xs font-medium text-ink-soft">Select all</span>
+            <span className="text-xs font-medium text-ink-soft">{tr("Select all")}</span>
             <Switch
-              aria-label={`Select all ${module.label} permissions`}
+              aria-label={`${tr("Select all permissions")}: ${module.label}`}
               checked={allOn}
               disabled={!editable}
               onChange={(e) => toggle(keys, e.target.checked)}
@@ -83,7 +84,7 @@ function PermissionGroupCard({ module, enabled, editable, onChange, defaultOpen 
           </span>
           <IconButton
             icon={ChevronDown}
-            label={open ? `Collapse ${module.label}` : `Expand ${module.label}`}
+            label={`${tr(open ? "Collapse" : "Expand")} ${module.label}`}
             aria-expanded={open}
             aria-controls={bodyId}
             onClick={() => setOpen((o) => !o)}

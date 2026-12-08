@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useRef } from "react";
 import { Download, SlidersHorizontal } from "lucide-react";
 import Button from "@/Components/ui/Button";
@@ -21,13 +22,13 @@ export default function ActivityLog() {
     <div className="p-6 space-y-6">
       <PageHeader
         breadcrumb={["System", "Activity Log"]}
-        title="Activity Log"
-        description="A complete record of all actions taken by admins, volunteers, and donors."
+        title={tr("Activity Log")}
+        description={tr("A complete record of all actions taken by admins, volunteers, and donors.")}
         actions={
           <>
             {exporter.isError && (
               <span role="alert" className="text-xs text-rose-400">
-                Export failed
+                {tr("Export failed")}
               </span>
             )}
             <Button
@@ -37,13 +38,13 @@ export default function ActivityLog() {
               disabled={loading || total === 0}
               onClick={() => exporter.mutate(filters)}
             >
-              Export Logs (CSV)
+              {tr("Export Logs (CSV)")}
             </Button>
             <Button
               leftIcon={<SlidersHorizontal className="w-4 h-4" />}
               onClick={() => searchRef.current?.focus()}
             >
-              Filter Logs
+              {tr("Filter Logs")}
             </Button>
           </>
         }

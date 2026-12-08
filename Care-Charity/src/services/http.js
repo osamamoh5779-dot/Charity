@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import axios from "axios";
 import {
   clearTokens,
@@ -41,14 +42,14 @@ function describe(error) {
   const fields = status === 422 ? response.data?.errors : undefined;
   error.fieldErrors = fields;
   error.message = !status
-    ? "Network error, check your connection."
+    ? tr("Network error, check your connection.")
     : status === 429
-      ? "Too many attempts, please try again later."
+      ? tr("Too many attempts, please try again later.")
       : status >= 500
-        ? "Server error, please try again."
+        ? tr("Server error, please try again.")
         : fields
-          ? (Object.values(fields)[0]?.[0] ?? "Please check the form.")
-          : (response.data?.message ?? `Request failed (${status})`);
+          ? (Object.values(fields)[0]?.[0] ?? tr("Please check the form."))
+          : (response.data?.message ?? tr("Request failed ({status})", { status }));
   return error;
 }
 

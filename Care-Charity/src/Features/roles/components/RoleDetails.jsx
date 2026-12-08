@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import {
@@ -29,11 +30,11 @@ const READ_ONLY_ACTIONS = new Set(["view", "show"]);
 const TONE_BY_VARIANT = { purple: "purple", success: "teal", warning: "warning" };
 
 function profileOf(granted, total, all) {
-  if (granted === 0) return { label: "No Access", note: "Nothing is granted yet" };
-  if (granted === total) return { label: "Full Access", note: "Unrestricted administration" };
+  if (granted === 0) return { label: tr("No Access"), note: tr("Nothing is granted yet") };
+  if (granted === total) return { label: tr("Full Access"), note: tr("Unrestricted administration") };
   if (all.every((p) => READ_ONLY_ACTIONS.has(p.action) || p.action === "custom"))
-    return { label: "Read-Only", note: "Audit & Oversight Enforced" };
-  return { label: "Read & Write", note: "Operational access" };
+    return { label: tr("Read-Only"), note: tr("Audit & Oversight Enforced") };
+  return { label: tr("Read & Write"), note: tr("Operational access") };
 }
 
 function SurfaceRow({ icon, title, subtitle, allowed }) {
@@ -47,7 +48,7 @@ function SurfaceRow({ icon, title, subtitle, allowed }) {
         </div>
       </div>
       <Badge size="sm" dot variant={allowed ? "success" : "danger"}>
-        {allowed ? "Allowed" : "Blocked"}
+        {allowed ? tr("Allowed") : tr("Blocked")}
       </Badge>
     </div>
   );
@@ -100,14 +101,14 @@ function Details({ role, modules, flags }) {
           className="inline-flex cursor-pointer items-center gap-2 border-0 bg-transparent p-0 text-sm font-medium text-primary-light hover:underline focus-visible:outline-2 focus-visible:outline-primary-light"
         >
           <ArrowLeft aria-hidden="true" className="h-4 w-4 rtl:rotate-180" />
-          Back to Roles
+          {tr("Back to Roles")}
         </button>
         <div className="flex flex-wrap items-center gap-2">
           <Badge square size="md" className="font-mono">
-            Role ID: #{role.id}
+            {tr("Role ID: #")}{role.id}
           </Badge>
           <Badge variant="success" dot>
-            RBAC Guard: Enforced
+            {tr("RBAC Guard: Enforced")}
           </Badge>
         </div>
       </div>
@@ -122,11 +123,11 @@ function Details({ role, modules, flags }) {
                 <h1 className="m-0 text-3xl font-bold tracking-tight text-ink">{role.name}</h1>
                 {isSystem && (
                   <Badge variant="info" size="sm">
-                    System Role
+                    {tr("System Role")}
                   </Badge>
                 )}
                 <Badge square size="sm" className="font-mono">
-                  slug: {role.key}
+                  {tr("slug:")}{" "}{role.key}
                 </Badge>
               </div>
               {role.description && <p className="m-0 mt-2 max-w-2xl text-sm leading-relaxed text-ink-soft">{role.description}</p>}
@@ -136,15 +137,15 @@ function Details({ role, modules, flags }) {
           <div className="flex flex-wrap items-center gap-2.5">
             {flags.is_store && (
               <Button variant="secondary" leftIcon={<Copy className="h-4 w-4" />} onClick={() => navigate("/roles/new", { state: { template: role } })}>
-                Duplicate
+                {tr("Duplicate")}
               </Button>
             )}
             <Button variant="secondary" leftIcon={<UserPlus className="h-4 w-4" />} onClick={goUsers}>
-              Assign Users
+              {tr("Assign Users")}
             </Button>
             {flags.is_update && (
               <Button leftIcon={<Pencil className="h-4 w-4" />} onClick={() => navigate(`/roles/${role.id}/edit`)}>
-                Edit Role
+                {tr("Edit Role")}
               </Button>
             )}
           </div>
@@ -155,31 +156,31 @@ function Details({ role, modules, flags }) {
         <StatCard
           icon={Users}
           tone="purple"
-          label="Users Assigned"
-          footer={role.users_count ? "Accounts currently bound" : "No accounts currently bound"}
+          label={tr("Users Assigned")}
+          footer={role.users_count ? tr("Accounts currently bound") : tr("No accounts currently bound")}
         >
-          {role.users_count.toLocaleString("en-US")} <span className="text-sm font-medium text-ink-secondary">active seats</span>
+          {role.users_count.toLocaleString("en-US")} <span className="text-sm font-medium text-ink-secondary">{tr("active seats")}</span>
         </StatCard>
         <StatCard
           icon={KeyRound}
           tone="primary"
-          label="Permissions Granted"
+          label={tr("Permissions Granted")}
           progress={{ value: data.granted, max: data.total }}
         >
-          {data.granted} <span className="text-sm font-medium text-ink-secondary">/ {data.total} rules</span>
+          {data.granted} <span className="text-sm font-medium text-ink-secondary">/ {data.total}{" "}{tr("rules")}</span>
         </StatCard>
         <StatCard
           icon={LayoutGrid}
           tone="teal"
-          label="Modules Covered"
+          label={tr("Modules Covered")}
           progress={{ value: data.covered, max: data.sections }}
         >
-          {data.covered} <span className="text-sm font-medium text-ink-secondary">/ {data.sections} sections</span>
+          {data.covered} <span className="text-sm font-medium text-ink-secondary">/ {data.sections}{" "}{tr("sections")}</span>
         </StatCard>
         <StatCard
           icon={ShieldCheck}
           tone="warning"
-          label="Role Profile"
+          label={tr("Role Profile")}
           footer={
             <>
               <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-success" />
@@ -196,13 +197,13 @@ function Details({ role, modules, flags }) {
           <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-linear-to-br from-card-hover/50 to-card p-5 shadow-xl">
             <div>
               <div className="flex items-center gap-2.5">
-                <h2 className="m-0 text-lg font-bold text-ink">Permissions Breakdown</h2>
+                <h2 className="m-0 text-lg font-bold text-ink">{tr("Permissions Breakdown")}</h2>
                 <Badge variant="info" size="sm">
-                  {data.granted} Active
+                  {data.granted}{" "}{tr("Active")}
                 </Badge>
               </div>
               <p className="m-0 mt-1 max-w-xs text-xs text-ink-secondary">
-                Active capabilities grouped by operational resource and service domain
+                {tr("Active capabilities grouped by operational resource and service domain")}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-4">
@@ -211,18 +212,18 @@ function Details({ role, modules, flags }) {
                 onChange={setScope}
                 variant="segmented"
                 items={[
-                  { value: "all", label: "All", count: data.granted },
-                  { value: "resources", label: "Resources", count: data.grantedResources },
-                  { value: "custom", label: "Custom", count: data.grantedCustom },
+                  { value: "all", label: tr("All"), count: data.granted },
+                  { value: "resources", label: tr("Resources"), count: data.grantedResources },
+                  { value: "custom", label: tr("Custom"), count: data.grantedCustom },
                 ]}
               />
-              <Switch label="Granted Only" checked={grantedOnly} onChange={(e) => setGrantedOnly(e.target.checked)} />
+              <Switch label={tr("Granted Only")} checked={grantedOnly} onChange={(e) => setGrantedOnly(e.target.checked)} />
             </div>
           </section>
 
           {nothingShown ? (
             <p className="m-0 rounded-2xl border border-border bg-card px-5 py-12 text-center text-sm text-ink-secondary">
-              {data.granted === 0 ? "This role has no permissions yet." : "No permissions match this filter."}
+              {data.granted === 0 ? tr("This role has no permissions yet.") : tr("No permissions match this filter.")}
             </p>
           ) : (
             <div className="grid gap-5 md:grid-cols-2">
@@ -235,7 +236,7 @@ function Details({ role, modules, flags }) {
                   enabled={data.enabled}
                   grantedOnly={grantedOnly}
                   tone="warning"
-                  title="Custom Permissions"
+                  title={tr("Custom Permissions")}
                   className="md:col-span-2"
                 />
               )}
@@ -247,19 +248,19 @@ function Details({ role, modules, flags }) {
           {role.surfaces && (
             <GradientCard tone="primary" className="space-y-4 p-5">
               <div>
-                <h2 className="m-0 text-base font-bold text-ink">Sign-in Access Surfaces</h2>
-                <p className="m-0 mt-1 text-xs text-ink-secondary">Endpoints accessible by accounts with this role</p>
+                <h2 className="m-0 text-base font-bold text-ink">{tr("Sign-in Access Surfaces")}</h2>
+                <p className="m-0 mt-1 text-xs text-ink-secondary">{tr("Endpoints accessible by accounts with this role")}</p>
               </div>
-              <SurfaceRow icon={Monitor} title="Web Dashboard" subtitle="Operations console" allowed={role.surfaces.web} />
-              <SurfaceRow icon={Smartphone} title="Mobile Application" subtitle="iOS & Android companion" allowed={role.surfaces.mobile} />
+              <SurfaceRow icon={Monitor} title={tr("Web Dashboard")} subtitle={tr("Operations console")} allowed={role.surfaces.web} />
+              <SurfaceRow icon={Smartphone} title={tr("Mobile Application")} subtitle={tr("iOS & Android companion")} allowed={role.surfaces.mobile} />
             </GradientCard>
           )}
 
           <GradientCard tone="purple" className="space-y-4 p-5">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h2 className="m-0 text-base font-bold text-ink">Assigned Members</h2>
-                <p className="m-0 mt-1 text-xs text-ink-secondary">Operations personnel bound to this role</p>
+                <h2 className="m-0 text-base font-bold text-ink">{tr("Assigned Members")}</h2>
+                <p className="m-0 mt-1 text-xs text-ink-secondary">{tr("Operations personnel bound to this role")}</p>
               </div>
               <Badge size="sm" className="tnum">
                 {role.users_count}
@@ -268,16 +269,16 @@ function Details({ role, modules, flags }) {
             <EmptyMembers>
               {role.users_count === 0 ? (
                 <>
-                  <p className="m-0 text-sm font-semibold text-ink">No users assigned yet</p>
-                  <p className="m-0 text-xs text-ink-secondary">Operations personnel bound to this role will appear here automatically</p>
+                  <p className="m-0 text-sm font-semibold text-ink">{tr("No users assigned yet")}</p>
+                  <p className="m-0 text-xs text-ink-secondary">{tr("Operations personnel bound to this role will appear here automatically")}</p>
                 </>
               ) : (
                 <p className="m-0 text-sm font-semibold text-ink">
-                  {role.users_count} {role.users_count === 1 ? "user holds" : "users hold"} this role
+                  {role.users_count} {role.users_count === 1 ? tr("user holds") : tr("users hold")}{" "}{tr("this role")}
                 </p>
               )}
               <Button variant="secondary" size="sm" className="mt-2" leftIcon={<Fingerprint className="h-4 w-4" />} onClick={goUsers}>
-                {role.users_count === 0 ? "Assign Users to Role" : "Manage users"}
+                {role.users_count === 0 ? tr("Assign Users to Role") : tr("Manage users")}
               </Button>
             </EmptyMembers>
           </GradientCard>
@@ -287,12 +288,12 @@ function Details({ role, modules, flags }) {
               <div className="flex items-center gap-3">
                 <IconTile icon={Lock} tone="warning" className="h-10 w-10" />
                 <div>
-                  <p className="m-0 text-sm font-semibold text-ink">System Protected</p>
-                  <p className="m-0 text-xs text-ink-secondary">System core roles cannot be deleted</p>
+                  <p className="m-0 text-sm font-semibold text-ink">{tr("System Protected")}</p>
+                  <p className="m-0 text-xs text-ink-secondary">{tr("System core roles cannot be deleted")}</p>
                 </div>
               </div>
               <Badge variant="warning" size="sm" square className="font-bold tracking-wider">
-                LOCKED
+                {tr("LOCKED")}
               </Badge>
             </GradientCard>
           )}
@@ -312,7 +313,7 @@ export default function RoleDetails() {
   if (loading || (role && modules.length === 0)) {
     return (
       <div className="space-y-5 p-6" role="status" aria-busy="true">
-        <span className="sr-only">Loading role</span>
+        <span className="sr-only">{tr("Loading role")}</span>
         <RoleCardSkeleton />
         <RoleCardSkeleton />
       </div>
@@ -323,14 +324,14 @@ export default function RoleDetails() {
     return (
       <div className="p-6">
         <div className="rounded-2xl border border-border bg-card px-5 py-16 text-center shadow-xl">
-          <p className="m-0 text-sm font-medium text-ink">Couldn't load this role</p>
-          <p className="mb-0 mt-1 text-xs text-ink-secondary">{error || "It may have been deleted."}</p>
+          <p className="m-0 text-sm font-medium text-ink">{tr("Couldn't load this role")}</p>
+          <p className="mb-0 mt-1 text-xs text-ink-secondary">{error || tr("It may have been deleted.")}</p>
           <div className="mt-4 flex justify-center gap-2">
             <Button variant="secondary" size="sm" onClick={() => navigate("/roles")}>
-              Back to roles
+              {tr("Back to roles")}
             </Button>
             <Button size="sm" onClick={reload}>
-              Retry
+              {tr("Retry")}
             </Button>
           </div>
         </div>

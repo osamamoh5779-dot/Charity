@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useState } from "react";
 import { NavLink } from "react-router";
 import { ChevronsLeft } from "lucide-react";
@@ -28,7 +29,7 @@ export default function Sidebar() {
 
   return (
     <aside
-      aria-label="Main navigation"
+      aria-label={tr("Main navigation")}
       className={`sticky top-0 flex h-dvh shrink-0 select-none flex-col self-start overflow-hidden border-e border-border bg-sidebar/60 backdrop-blur-xl transition-[width] duration-200 ${
         collapsed ? "w-18" : "w-64"
       }`}
@@ -40,14 +41,14 @@ export default function Sidebar() {
       > 
         {!collapsed && (
           <h2 className="m-0 truncate text-base font-bold text-ink">
-            Care Charity
+            {tr("Care Charity")}
           </h2>
         )}
 
         <button
           type="button"
           onClick={toggle}
-          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-label={collapsed ? tr("Expand sidebar") : tr("Collapse sidebar")}
           aria-expanded={!collapsed}
           className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-lg border-0 bg-transparent text-ink-secondary transition-colors hover:bg-ink/5 hover:text-ink focus-visible:outline-2 focus-visible:outline-primary"
         >
@@ -65,8 +66,8 @@ export default function Sidebar() {
           <NavLink
             key={item.path}
             to={item.path}
-            title={collapsed ? item.label : undefined}
-            aria-label={item.label}
+            title={collapsed ? tr(item.label) : undefined}
+            aria-label={tr(item.label)}
             className={({ isActive }) =>
               `flex h-10 items-center rounded-lg text-sm font-medium no-underline transition-colors ${
                 collapsed ? "justify-center px-0" : "gap-3 px-3"
@@ -78,7 +79,7 @@ export default function Sidebar() {
             }
           >
             <item.icon aria-hidden="true" className="h-5 w-5 shrink-0" />
-            {!collapsed && <span className="truncate">{item.label}</span>}
+            {!collapsed && <span className="truncate">{tr(item.label)}</span>}
           </NavLink>
         ))}
       </nav>

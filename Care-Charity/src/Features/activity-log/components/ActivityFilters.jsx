@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useMemo } from "react";
 import { RotateCcw } from "lucide-react";
 import IconButton from "@/Components/ui/IconButton";
@@ -22,7 +23,7 @@ function FilterSelect({ label, allLabel, options, value, onChange, className }) 
       {allLabel && <option value="all">{allLabel}</option>}
       {options.map(toOption).map((o) => (
         <option key={o.value} value={o.value}>
-          {o.label}
+          {tr(o.label)}
         </option>
       ))}
     </Select>
@@ -42,7 +43,7 @@ export default function ActivityFilters({ filters, counts, onChange, onReset, se
     return () => window.removeEventListener("keydown", onKey);
   }, [searchRef]);
 
-  const tabs = useMemo(() => TABS.map((t) => ({ ...t, count: counts?.[t.value] })), [counts]);
+  const tabs = useMemo(() => TABS.map((t) => ({ ...t, label: tr(t.label), count: counts?.[t.value] })), [counts]);
 
   return (
     <>
@@ -60,43 +61,43 @@ export default function ActivityFilters({ filters, counts, onChange, onReset, se
           value={filters.q}
           onChange={(e) => onChange("q", e.target.value)}
           onClear={() => onChange("q", "")}
-          placeholder="Search by user, action, or ID..."
+          placeholder={tr("Search by user, action, or ID...")}
           shortcut={SHORTCUT}
         />
 
         <FilterSelect
           className="w-full sm:w-48"
-          label="Event type"
-          allLabel="All Event Types"
+          label={tr("Event type")}
+          allLabel={tr("All Event Types")}
           options={ACTION_OPTIONS}
           value={filters.action}
           onChange={(v) => onChange("action", v)}
         />
         <FilterSelect
           className="w-full sm:w-36"
-          label="Role"
-          allLabel="All Roles"
+          label={tr("Role")}
+          allLabel={tr("All Roles")}
           options={ROLE_OPTIONS}
           value={filters.role}
           onChange={(v) => onChange("role", v)}
         />
         <FilterSelect
           className="w-full sm:w-40"
-          label="Status"
-          allLabel="All Statuses"
+          label={tr("Status")}
+          allLabel={tr("All Statuses")}
           options={STATUS_OPTIONS}
           value={filters.status}
           onChange={(v) => onChange("status", v)}
         />
         <FilterSelect
           className="w-full sm:w-44"
-          label="Date range"
+          label={tr("Date range")}
           options={RANGE_OPTIONS}
           value={filters.range}
           onChange={(v) => onChange("range", v)}
         />
 
-        <IconButton icon={RotateCcw} label="Reset filters" variant="secondary" size="md" onClick={onReset} />
+        <IconButton icon={RotateCcw} label={tr("Reset filters")} variant="secondary" size="md" onClick={onReset} />
       </div>
     </>
   );

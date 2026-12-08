@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { cn } from "../../utils/cn";
  
 
@@ -139,7 +140,7 @@ export function TableCell({ align, className, ...props }) {
  
 export function TableEmpty({
   colSpan,
-  title = "لا توجد نتائج",
+  title = tr("No results"),
   description,
   children,
 }) {
@@ -193,8 +194,8 @@ export function TablePagination({
   numbered = false,
   bordered = false,
   summary,
-  previousLabel = "السابق",
-  nextLabel = "التالي",
+  previousLabel = tr("Previous"),
+  nextLabel = tr("Next"),
   className,
 }) {
   const last =
@@ -211,8 +212,8 @@ export function TablePagination({
     >
       {summary ?? (
         <span>
-          صفحة {page} من {last}
-          {total != null && ` · الإجمالي ${total}`}
+          {tr("Page {page} of {last}", { page, last })}
+          {total != null && ` · ${tr("Total {total}", { total })}`}
         </span>
       )}
 

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { cn } from "@/utils/cn";
@@ -16,22 +17,22 @@ const count = (n) => n.toLocaleString("en-US");
 const Num = ({ children }) => <span className="font-semibold text-ink tnum">{children}</span>;
 
 function StatusText({ loading, roles, meta, search }) {
-  if (loading) return "Loading roles…";
-  const match = search ? ` matching “${search}”` : "";
-  if (roles.length === 0) return search ? `No roles match “${search}”` : "No roles";
+  if (loading) return tr("Loading roles…");
+  const match = search ? ` ${tr("matching “{search}”", { search })}` : "";
+  if (roles.length === 0) return search ? tr("No roles match “{search}”", { search }) : tr("No roles");
 
-  const noun = (n) => (n === 1 ? "role" : "roles");
+  const noun = (n) => tr(n === 1 ? "role" : "roles");
   if (!meta) {
     return (
       <>
-        Showing all <Num>{count(roles.length)}</Num> {noun(roles.length)}
+        {tr("Showing all")}{" "}<Num>{count(roles.length)}</Num> {noun(roles.length)}
         {match}
       </>
     );
   }
   return (
     <>
-      Showing <Num>{`${count(meta.from)}–${count(meta.to)}`}</Num> of <Num>{count(meta.total)}</Num> {noun(meta.total)}
+      {tr("Showing")}{" "}<Num>{`${count(meta.from)}–${count(meta.to)}`}</Num>{" "}{tr("of")}{" "}<Num>{count(meta.total)}</Num> {noun(meta.total)}
       {match}
     </>
   );
@@ -85,17 +86,17 @@ export default function RolesList({ list, filters, modules, isVisible, onShow, o
 
         {loading ? (
           <div className="space-y-5" role="status" aria-busy="true">
-            <span className="sr-only">Loading roles</span>
+            <span className="sr-only">{tr("Loading roles")}</span>
             {Array.from({ length: 3 }, (_, i) => (
               <RoleCardSkeleton key={i} />
             ))}
           </div>
         ) : error ? (
           <div className="rounded-2xl border border-border bg-card px-5 py-16 text-center shadow-xl">
-            <p className="m-0 text-sm font-medium text-ink">Couldn't load roles</p>
+            <p className="m-0 text-sm font-medium text-ink">{tr("Couldn't load roles")}</p>
             <p className="mb-0 mt-1 text-xs text-ink-secondary">{error}</p>
             <Button variant="secondary" size="sm" className="mt-4" onClick={reload}>
-              Retry
+              {tr("Retry")}
             </Button>
           </div>
         ) : (
@@ -137,13 +138,13 @@ export default function RolesList({ list, filters, modules, isVisible, onShow, o
 
         <ConfirmDialog
           open={!!pendingDelete}
-          title="Delete role"
-          confirmLabel="Delete role"
+          title={tr("Delete role")}
+          confirmLabel={tr("Delete role")}
           loading={removeRole.isPending}
           onConfirm={confirmDelete}
           onCancel={cancelDelete}
         >
-          Delete the <strong className="text-ink">{pendingDelete?.name}</strong> role? This can't be undone.
+          {tr("Delete the")}{" "}<strong className="text-ink">{pendingDelete?.name}</strong>{" "}{tr("role? This can't be undone.")}
         </ConfirmDialog>
 
         {showPagination && <RolesPagination page={meta.page} totalPages={Math.max(meta.totalPages, 1)} onChange={goToPage} />}

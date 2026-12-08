@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { ChevronRight } from "lucide-react";
 import { cn } from "@/utils/cn";
 import { parseSort } from "@/utils/sort";
@@ -47,7 +48,7 @@ const COLUMNS = [
     sortKey: "action",
     cell: (log) => (
       <Badge variant={log.action.variant} dot>
-        {log.action.label}
+        {tr(log.action.label)}
       </Badge>
     ),
   },
@@ -80,7 +81,7 @@ const COLUMNS = [
         onClick={() => onView(log)}
         className="inline-flex items-center gap-1 text-xs font-semibold text-teal hover:text-teal/100 transition cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
-        View
+        {tr("View")}
         <ChevronRight
           aria-hidden="true"
           strokeWidth={3}
@@ -127,7 +128,7 @@ export default function ActivityTable({
                   sorted={c.sortKey && c.sortKey === field ? dir : false}
                   onSort={() => onSort(c.sortKey)}
                 >
-                  {c.header}
+                  {tr(c.header)}
                 </TableHead>
               ))}
             </TableRow>
@@ -139,21 +140,21 @@ export default function ActivityTable({
             ) : error ? (
               <TableEmpty
                 colSpan={COLUMNS.length}
-                title="Couldn't load activity"
+                title={tr("Couldn't load activity")}
                 description={error}
               >
                 <Button variant="secondary" size="sm" onClick={onRetry}>
-                  Retry
+                  {tr("Retry")}
                 </Button>
               </TableEmpty>
             ) : rows.length === 0 ? (
               <TableEmpty
                 colSpan={COLUMNS.length}
-                title="No events match your filters."
-                description="Try changing or resetting the filters."
+                title={tr("No events match your filters.")}
+                description={tr("Try changing or resetting the filters.")}
               >
                 <Button variant="secondary" size="sm" onClick={onReset}>
-                  Reset filters
+                  {tr("Reset filters")}
                 </Button>
               </TableEmpty>
             ) : (
@@ -182,19 +183,19 @@ export default function ActivityTable({
         total={total}
         pageSize={pageSize}
         onChange={onPageChange}
-        previousLabel="Previous"
-        nextLabel="Next"
+        previousLabel={tr("Previous")}
+        nextLabel={tr("Next")}
         summary={
           <p className="text-xs text-ink-secondary tabular-nums">
-            Showing{" "}
+            {tr("Showing")}{" "}
             <span className="text-ink font-medium">
               {from} - {to}
             </span>{" "}
-            of{" "}
+            {tr("of")}{" "}
             <span className="text-ink font-medium">
               {total.toLocaleString("en-US")}
             </span>{" "}
-            events
+            {tr("events")}
           </p>
         }
       />

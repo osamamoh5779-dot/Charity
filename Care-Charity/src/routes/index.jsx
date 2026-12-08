@@ -39,6 +39,10 @@ export const router = createBrowserRouter([
                     lazy: page(() => import("@/pages/ActivityLogPage")),
                   },
                   {
+                    path: "cases",
+                    lazy: page(() => import("@/pages/CasesPage")),
+                  },
+                  {
                     path: "users",
                     lazy: page(() => import("@/pages/UsersPage")),
                   },
@@ -57,6 +61,10 @@ export const router = createBrowserRouter([
                   {
                     path: "roles/:roleId/edit",
                     lazy: page(() => import("@/pages/RoleEditorPage")),
+                  },
+                  {
+                    path: "cases",
+                    lazy: page(() => import("@/pages/CasesPage")),
                   },
                   {
                     path: "*",

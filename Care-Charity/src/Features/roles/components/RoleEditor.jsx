@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useCallback, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router";
 import { Hash, LayoutGrid, Monitor, SlidersHorizontal, Smartphone } from "lucide-react";
@@ -25,7 +26,7 @@ const SURFACES = [
 function Skeleton() {
   return (
     <div className="space-y-5 p-6" role="status" aria-busy="true">
-      <span className="sr-only">Loading role</span>
+      <span className="sr-only">{tr("Loading role")}</span>
       <RoleCardSkeleton />
       <RoleCardSkeleton />
     </div>
@@ -51,8 +52,8 @@ export function RoleEditorForm({ role, modules, readOnly = false, template = nul
     if (editable) editor.submit(() => navigate("/roles"));
   };
 
-  const saveLabel = isNew ? "Create Role" : "Save changes";
-  const heading = isNew ? "Create New Role" : "Edit Role";
+  const saveLabel = tr(isNew ? "Create Role" : "Save changes");
+  const heading = tr(isNew ? "Create New Role" : "Edit Role");
 
   return (
     <form onSubmit={onSubmit} noValidate className="relative">
@@ -62,19 +63,19 @@ export function RoleEditorForm({ role, modules, readOnly = false, template = nul
           title={heading}
           badge={
             <Badge variant="info" size="sm" square>
-              RBAC Security
+              {tr("RBAC Security")}
             </Badge>
           }
-          description="Define role identification, sign-in access surfaces, and granular resource permissions."
+          description={tr("Define role identification, sign-in access surfaces, and granular resource permissions.")}
           onBack={cancel}
           actions={
             <>
               <Button variant="secondary" onClick={cancel}>
-                Cancel
+                {tr("Cancel")}
               </Button>
               {editable && (
                 <Button type="submit" loading={editor.saving}>
-                  {isNew ? "Save Role" : saveLabel}
+                  {isNew ? tr("Save Role") : saveLabel}
                 </Button>
               )}
             </>
@@ -83,7 +84,7 @@ export function RoleEditorForm({ role, modules, readOnly = false, template = nul
 
         {readOnly && (
           <InfoBanner variant="warning">
-            You don't have permission to {isNew ? "create" : "edit"} roles, so this page is read-only.
+            {tr("You don't have permission to")}{" "}{isNew ? tr("create") : tr("edit")}{" "}{tr("roles, so this page is read-only.")}
           </InfoBanner>
         )}
         {editor.error && <InfoBanner variant="error">{editor.error}</InfoBanner>}
@@ -91,22 +92,22 @@ export function RoleEditorForm({ role, modules, readOnly = false, template = nul
         <section className="space-y-5 rounded-2xl border border-border bg-card p-6 shadow-xl">
           <div className="grid gap-5 lg:grid-cols-[1fr_1fr_auto]">
             <Input
-              label="Name"
+              label={tr("Name")}
               required
               mono
               leftIcon={Hash}
-              placeholder="e.g. city_manager"
-              hint={isNew ? "Lowercase letters, numbers and underscores only." : "The name can't be changed."}
+              placeholder={tr("e.g. city_manager")}
+              hint={isNew ? tr("Lowercase letters, numbers and underscores only.") : tr("The name can't be changed.")}
               value={form.key}
               onChange={editor.onKeyChange}
               error={errors.key ?? server?.name?.[0]}
               disabled={!isNew || !editable}
             />
             <Input
-              label="Display Name"
+              label={tr("Display Name")}
               required
-              placeholder="e.g. City Operations Manager"
-              hint="Human-readable label visible in user listings."
+              placeholder={tr("e.g. City Operations Manager")}
+              hint={tr("Human-readable label visible in user listings.")}
               value={form.name}
               onChange={editor.onNameChange}
               maxLength={255}
@@ -115,11 +116,11 @@ export function RoleEditorForm({ role, modules, readOnly = false, template = nul
             />
             <div className="flex items-center justify-between gap-6 self-start rounded-xl border border-border bg-sidebar px-4 py-2.5 lg:mt-[22px]">
               <div className="leading-tight">
-                <p className="m-0 text-xs font-semibold text-ink">Select All</p>
-                <p className="m-0 mt-0.5 text-[10px] text-ink-muted">Enables/Disables all permissions for this role</p>
+                <p className="m-0 text-xs font-semibold text-ink">{tr("Select All")}</p>
+                <p className="m-0 mt-0.5 text-[10px] text-ink-muted">{tr("Enables/Disables all permissions for this role")}</p>
               </div>
               <Switch
-                aria-label="Select all permissions"
+                aria-label={tr("Select all permissions")}
                 checked={editor.allOn}
                 disabled={!editable || modules.length === 0}
                 onChange={(e) => editor.toggleAll(e.target.checked)}
@@ -128,9 +129,9 @@ export function RoleEditorForm({ role, modules, readOnly = false, template = nul
           </div>
 
           <TextArea
-            label="Description"
+            label={tr("Description")}
             rows={4}
-            placeholder="Describe the operational responsibilities, field authority, and scope of this role..."
+            placeholder={tr("Describe the operational responsibilities, field authority, and scope of this role...")}
             value={form.description}
             onChange={editor.setDescription}
             maxLength={255}
@@ -139,7 +140,7 @@ export function RoleEditorForm({ role, modules, readOnly = false, template = nul
           />
 
           <fieldset className="m-0 border-0 p-0">
-            <legend className="mb-2 p-0 text-xs font-medium text-ink-secondary">Users with this role can sign in on:</legend>
+            <legend className="mb-2 p-0 text-xs font-medium text-ink-secondary">{tr("Users with this role can sign in on:")}</legend>
             <div className="flex flex-wrap gap-3">
               {SURFACES.map(({ key, label, icon: Icon }) => (
                 <div
@@ -149,9 +150,9 @@ export function RoleEditorForm({ role, modules, readOnly = false, template = nul
                   }`}
                 >
                   <Icon aria-hidden="true" className="h-4 w-4 text-primary-light" />
-                  <span className="text-[13px] font-medium text-ink-soft">{label}</span>
+                  <span className="text-[13px] font-medium text-ink-soft">{tr(label)}</span>
                   <Switch
-                    aria-label={label}
+                    aria-label={tr(label)}
                     checked={editor.surfaces[key]}
                     disabled={!editable}
                     onChange={(e) => editor.setSurface(key, e.target.checked)}
@@ -168,13 +169,13 @@ export function RoleEditorForm({ role, modules, readOnly = false, template = nul
             value={tab}
             onChange={setTab}
             items={[
-              { value: "resources", label: "Resources", count: resources.length, icon: LayoutGrid },
-              { value: "custom", label: "Custom Permissions", count: customCount, icon: SlidersHorizontal },
+              { value: "resources", label: tr("Resources"), count: resources.length, icon: LayoutGrid },
+              { value: "custom", label: tr("Custom Permissions"), count: customCount, icon: SlidersHorizontal },
             ]}
           />
           <p className="m-0 flex items-center gap-2 text-xs font-medium text-ink-secondary">
             <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-primary-light" />
-            <strong className="font-semibold text-ink">{resources.length} Modules</strong> available for granular RBAC assignment
+            <strong className="font-semibold text-ink">{resources.length}{" "}{tr("Modules")}</strong>{" "}{tr("available for granular RBAC assignment")}
           </p>
         </div>
 
@@ -189,7 +190,7 @@ export function RoleEditorForm({ role, modules, readOnly = false, template = nul
             <PermissionGroupCard module={custom} enabled={editor.enabled} editable={editable} onChange={editor.change} />
           ) : (
             <p className="m-0 rounded-xl border border-border bg-card px-5 py-10 text-center text-sm text-ink-secondary">
-              No custom permissions are available.
+              {tr("No custom permissions are available.")}
             </p>
           )}
         </div>
@@ -197,13 +198,13 @@ export function RoleEditorForm({ role, modules, readOnly = false, template = nul
 
       <ConfirmDialog
         open={confirmLeave}
-        title="Discard unsaved changes?"
-        confirmLabel="Discard changes"
-        cancelLabel="Keep editing"
+        title={tr("Discard unsaved changes?")}
+        confirmLabel={tr("Discard changes")}
+        cancelLabel={tr("Keep editing")}
         onConfirm={leave}
         onCancel={closeConfirm}
       >
-        {isNew ? "The role you're creating hasn't been saved." : "Your edits to this role haven't been saved."} If you leave now they'll be lost.
+        {isNew ? tr("The role you're creating hasn't been saved.") : tr("Your edits to this role haven't been saved.")}{" "}{tr("If you leave now they'll be lost.")}
       </ConfirmDialog>
 
       {editor.dirty && editable && (
@@ -211,11 +212,11 @@ export function RoleEditorForm({ role, modules, readOnly = false, template = nul
           <div className="flex items-center justify-between gap-4">
             <p className="m-0 flex items-center gap-2 text-xs font-medium text-ink-secondary">
               <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-warning motion-safe:animate-pulse" />
-              Unsaved role changes
+              {tr("Unsaved role changes")}
             </p>
             <div className="flex items-center gap-3">
               <Button variant="secondary" onClick={cancel}>
-                Cancel
+                {tr("Cancel")}
               </Button>
               <Button type="submit" loading={editor.saving}>
                 {saveLabel}
@@ -244,14 +245,14 @@ export default function RoleEditor() {
     return (
       <div className="p-6">
         <div className="rounded-2xl border border-border bg-card px-5 py-16 text-center shadow-xl">
-          <p className="m-0 text-sm font-medium text-ink">Couldn't load this role</p>
-          <p className="mb-0 mt-1 text-xs text-ink-secondary">{existing.error || "It may have been deleted."}</p>
+          <p className="m-0 text-sm font-medium text-ink">{tr("Couldn't load this role")}</p>
+          <p className="mb-0 mt-1 text-xs text-ink-secondary">{existing.error || tr("It may have been deleted.")}</p>
           <div className="mt-4 flex justify-center gap-2">
             <Button variant="secondary" size="sm" onClick={() => navigate("/roles")}>
-              Back to roles
+              {tr("Back to roles")}
             </Button>
             <Button size="sm" onClick={existing.reload}>
-              Retry
+              {tr("Retry")}
             </Button>
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { Calendar, FileText, Shield } from "lucide-react";
 import DecorativeGraph from "./DecorativeGraph";
 
@@ -36,7 +37,7 @@ export default function LoginHero({ t }) {
       <DecorativeGraph />
 
       <p className="absolute bottom-6 start-12 z-10 text-xs text-ink-secondary">
-        We Care NGO • Cairo, Egypt
+        {tr("We Care NGO • Cairo, Egypt")}
       </p>
     </section>
   );

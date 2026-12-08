@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { Check, UserX } from "lucide-react";
 import { cn } from "@/utils/cn";
 import Badge from "@/components/ui/Badge";
@@ -66,7 +67,7 @@ export function ModuleAccessCard({ module, enabled, grantedOnly = false, tone = 
           <div className="min-w-0">
             <h3 className="m-0 truncate text-sm font-semibold text-ink">{title ?? module.label}</h3>
             <Badge size="xs" square variant="neutral" className="mt-1 font-mono">
-              {module.key === "other" ? "custom" : module.key}
+              {module.key === "other" ? tr("custom") : module.key}
             </Badge>
           </div>
         </div>
@@ -90,7 +91,7 @@ export function ModuleAccessCard({ module, enabled, grantedOnly = false, tone = 
             >
               {on && <Check aria-hidden="true" className="h-3.5 w-3.5" />}
               {tileLabel(p)}
-              <span className="sr-only">{on ? " (granted)" : " (not granted)"}</span>
+              <span className="sr-only">{on ? tr(" (granted)") : tr(" (not granted)")}</span>
             </li>
           );
         })}
@@ -99,7 +100,7 @@ export function ModuleAccessCard({ module, enabled, grantedOnly = false, tone = 
       <footer className="mt-auto flex items-center justify-between gap-3 border-t border-border pt-3 text-xs text-ink-secondary">
         <span className="flex min-w-0 items-center gap-2">
           <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-ink-muted" />
-          <span className="truncate">Scope: {module.scope || module.description || module.label}</span>
+          <span className="truncate">{tr("Scope:")}{" "}{module.scope || module.description || module.label}</span>
         </span>
         <Badge size="xs" square variant={level.variant} className="shrink-0 font-semibold">
           {level.label}

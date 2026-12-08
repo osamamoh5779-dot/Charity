@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Plus } from "lucide-react";
 
@@ -33,17 +34,17 @@ function EditUserModal({ id, onClose, onSaved }) {
   const { user, loading, error, reload } = useUser(id);
   if (user) return <AddUserModal key={user.id} user={user} onClose={onClose} onSaved={onSaved} />;
   return (
-    <Modal open onClose={onClose} title="Edit User" size="sm">
+    <Modal open onClose={onClose} title={tr("Edit User")} size="sm">
       {loading ? (
         <p className="m-0 text-sm text-ink-secondary" role="status">
-          Loading user…
+          {tr("Loading user…")}
         </p>
       ) : (
         <div className="text-center">
-          <p className="m-0 text-sm text-ink">Couldn't load this user</p>
+          <p className="m-0 text-sm text-ink">{tr("Couldn't load this user")}</p>
           <p className="mb-0 mt-1 text-xs text-ink-secondary">{error}</p>
           <Button variant="secondary" size="sm" className="mt-4" onClick={reload}>
-            Retry
+            {tr("Retry")}
           </Button>
         </div>
       )}
@@ -76,7 +77,7 @@ export default function Users() {
   const visibility = useColumnVisibility(USER_COLUMNS);
   const exporter = useTableExport({
     filename: "users",
-    title: "Users",
+    title: tr("Users"),
     columns: visibility.visible,
     load: loadAll,
   });
@@ -93,8 +94,8 @@ export default function Users() {
   const onToggle = (user) => {
     setBusyId(user.id);
     toggle.mutate(user.id, {
-      onSuccess: () => toast.success(user.active ? "User deactivated" : "User activated", user.name),
-      onError: (e) => toast.error("Couldn't change the status", e.message),
+      onSuccess: () => toast.success(tr(user.active ? "User deactivated" : "User activated"), user.name),
+      onError: (e) => toast.error(tr("Couldn't change the status"), e.message),
       onSettled: () => setBusyId(null),
     });
   };
@@ -102,8 +103,8 @@ export default function Users() {
   const onRestore = (user) => {
     setBusyId(user.id);
     restore.mutate(user.id, {
-      onSuccess: () => toast.success("User restored", user.name),
-      onError: (e) => toast.error("Couldn't restore the user", e.message),
+      onSuccess: () => toast.success(tr("User restored"), user.name),
+      onError: (e) => toast.error(tr("Couldn't restore the user"), e.message),
       onSettled: () => setBusyId(null),
     });
   };
@@ -118,14 +119,14 @@ export default function Users() {
     if (!pendingDelete) return;
     remove.mutate(pendingDelete.id, {
       onSuccess: () => {
-        toast.success("User deleted", pendingDelete.name);
+        toast.success(tr("User deleted"), pendingDelete.name);
         closeDelete();
       },
     });
   };
 
   const onSaved = (saved, isNew) => {
-    toast.success(isNew ? "User created" : "User updated", saved?.name);
+    toast.success(tr(isNew ? "User created" : "User updated"), saved?.name);
     setEditor(null);
   };
 
@@ -136,14 +137,14 @@ export default function Users() {
     <div className="space-y-6 p-6">
       <PageHeader
         breadcrumb={["System", "Users"]}
-        title="Users"
-        description="Manage system members and user accounts"
+        title={tr("Users")}
+        description={tr("Manage system members and user accounts")}
         actions={
           <>
             <ExportMenu visibility={visibility} exporter={exporter} disabled={list.loading || list.users.length === 0} />
             {can("is_store") && (
               <Button leftIcon={<Plus className="h-4 w-4" aria-hidden="true" />} onClick={() => setEditor({ id: null })}>
-                Add User
+                {tr("Add User")}
               </Button>
             )}
           </>
@@ -157,13 +158,13 @@ export default function Users() {
       <div className="overflow-hidden rounded-xl border border-border bg-card">
         <div className="flex flex-wrap items-center justify-between gap-3 p-5">
           <div>
-            <h2 className="m-0 font-bold text-ink">All Users</h2>
+            <h2 className="m-0 font-bold text-ink">{tr("All Users")}</h2>
             <p aria-live="polite" className="mb-0 mt-1 text-xs text-ink-muted">
               {list.loading
-                ? "Loading users…"
+                ? tr("Loading users…")
                 : meta
-                  ? `Showing ${count(meta.from)}–${count(meta.to)} of ${count(meta.total)} users`
-                  : `${count(list.users.length)} users`}
+                  ? tr("Showing {from}–{to} of {total} users", { from: count(meta.from), to: count(meta.to), total: count(meta.total) })
+                  : tr("Users: {count}", { count: count(list.users.length) })}
             </p>
           </div>
         </div>
@@ -192,11 +193,11 @@ export default function Users() {
             onChange={setPage}
             numbered
             bordered
-            previousLabel="Previous"
-            nextLabel="Next"
+            previousLabel={tr("Previous")}
+            nextLabel={tr("Next")}
             summary={
               <span>
-                Page {meta.page} of {lastPage}
+                {tr("Page {page} of {last}", { page: meta.page, last: lastPage })}
               </span>
             }
           />
@@ -212,10 +213,10 @@ export default function Users() {
 
       <ConfirmDialog
         open={!!pendingDelete}
-        title="Delete user"
-        message="This user will be removed from the list. You can restore them later from the deleted users view."
+        title={tr("Delete user")}
+        message={tr("This user will be removed from the list. You can restore them later from the deleted users view.")}
         subject={pendingDelete?.name}
-        confirmLabel="Delete user"
+        confirmLabel={tr("Delete user")}
         loading={remove.isPending}
         error={remove.isError ? remove.error.message : ""}
         onConfirm={confirmDelete}

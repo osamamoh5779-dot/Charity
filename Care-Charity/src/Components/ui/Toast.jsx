@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { AlertCircle, CheckCircle2, Info, X } from "lucide-react";
@@ -124,7 +125,7 @@ export default function ToastProvider({ children }) {
                     <button
                       type="button"
                       onClick={() => dismiss(t.id)}
-                      aria-label="Dismiss"
+                      aria-label={tr("Dismiss")}
                       className="grid h-7 w-7 shrink-0 cursor-pointer place-items-center rounded-lg border-0 bg-transparent text-ink-secondary transition-colors hover:bg-ink/5 hover:text-ink focus-visible:outline-2 focus-visible:outline-primary"
                     >
                       <X aria-hidden="true" className="h-4 w-4" />

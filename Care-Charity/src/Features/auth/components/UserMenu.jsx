@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { ChevronDown, LogOut } from "lucide-react";
 import Avatar from "@/components/ui/Avatar";
 import DropdownMenu from "@/components/ui/DropdownMenu";
@@ -26,7 +27,7 @@ export default function UserMenu() {
   const { signOut } = useAuth();
   return (
     <DropdownMenu
-      label="Account menu"
+      label={tr("Account menu")}
       trigger={Trigger}
       items={[{ label: "Log out", icon: LogOut, danger: true, onSelect: signOut }]}
     />

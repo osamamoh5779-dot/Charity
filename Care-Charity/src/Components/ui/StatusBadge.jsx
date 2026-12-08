@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { CheckCircle2, Clock, XCircle } from "lucide-react";
 import Badge from "./Badge";
 
@@ -11,7 +12,7 @@ export default function StatusBadge({ status, children, ...props }) {
   const s = STATUS[status] ?? STATUS.pending;
   return (
     <Badge variant={s.variant} icon={s.icon} {...props}>
-      {children ?? s.label}
+      {children ?? tr(s.label)}
     </Badge>
   );
 }

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { Fragment } from "react";
 import { ChevronRight } from "lucide-react";
 
@@ -7,7 +8,7 @@ export default function PageHeader({ breadcrumb = [], title, description, action
       <div>
         {breadcrumb.length > 0 && (
           <nav
-            aria-label="Breadcrumb"
+            aria-label={tr("Breadcrumb")}
             className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider"
           >
             {breadcrumb.map((item, i) => {
@@ -21,7 +22,7 @@ export default function PageHeader({ breadcrumb = [], title, description, action
                     aria-current={last ? "page" : undefined}
                     className={last ? "text-primary-light" : "text-ink-secondary"}
                   >
-                    {item}
+                    {tr(item)}
                   </span>
                 </Fragment>
               );

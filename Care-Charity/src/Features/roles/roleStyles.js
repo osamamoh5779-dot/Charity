@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 
 export const TONES = {
   primary: {
@@ -27,14 +28,14 @@ const READ_ONLY_ACTIONS = new Set(["view", "show"]);
  
 export function accessLevel(module, enabled) {
   const granted = module.permissions.filter((p) => enabled.has(p.key));
-  if (granted.length === 0) return { label: "No Access", variant: "neutral" };
+  if (granted.length === 0) return { label: tr("No Access"), variant: "neutral" };
   if (module.key === "other") {
     return granted.length === module.permissions.length
-      ? { label: "Granted", variant: "success" }
-      : { label: `${granted.length} Granted`, variant: "info" };
+      ? { label: tr("Granted"), variant: "success" }
+      : { label: tr("{n} Granted", { n: granted.length }), variant: "info" };
   }
   if (granted.length === module.permissions.length)
-    return { label: module.permissions.length === 1 ? "Full View" : "Full Access", variant: "success" };
-  if (granted.every((p) => READ_ONLY_ACTIONS.has(p.action))) return { label: "Read-Only", variant: "teal" };
-  return { label: "Custom Access", variant: "info" };
+    return { label: tr(module.permissions.length === 1 ? "Full View" : "Full Access"), variant: "success" };
+  if (granted.every((p) => READ_ONLY_ACTIONS.has(p.action))) return { label: tr("Read-Only"), variant: "teal" };
+  return { label: tr("Custom Access"), variant: "info" };
 }

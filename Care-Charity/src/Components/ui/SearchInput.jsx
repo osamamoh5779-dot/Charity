@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 // Components/UI/SearchInput.jsx
 import { Search, X } from "lucide-react";
 import { cn } from "../../utils/cn";
@@ -11,7 +12,7 @@ export default function SearchInput({
   onChange,
   onClear,
   shortcut,  
-  placeholder = "Search...",
+  placeholder = tr("Search..."),
   className,
   ...props
 }) {
@@ -48,7 +49,7 @@ export default function SearchInput({
         <button
           type="button"
           onClick={onClear}
-          aria-label="Clear search"
+          aria-label={tr("Clear search")}
           className="absolute end-2.5 w-6 h-6 rounded-md inline-flex items-center justify-center text-ink-secondary hover:text-primary hover:bg-primary/10 transition cursor-pointer"
         >
           <X aria-hidden="true" className="w-3.5 h-3.5" />

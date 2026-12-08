@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { Layers } from "lucide-react";
 import { ACTIONS, MODULE_META, getModuleIcon } from "./constants";
 
@@ -13,16 +14,16 @@ const toPermission = (p) => ({
   id: p.id,
   key: p.name,
   action: p.display_name,
-  label: ACTIONS[p.display_name]?.label ?? humanize(p.display_name),
-  description: ACTIONS[p.display_name]?.description ?? "",
+  label: tr(ACTIONS[p.display_name]?.label ?? humanize(p.display_name)),
+  description: tr(ACTIONS[p.display_name]?.description ?? ""),
 });
 
 export function buildCatalog({ resources = [], custom = [] } = {}, language = "en") {
   const modules = resources.map((r) => ({
     key: r.module,
     label: localized(r.module_name, r.module, language),
-    description: MODULE_META[r.module]?.description ?? "",
-    scope: MODULE_META[r.module]?.scope ?? "",
+    description: tr(MODULE_META[r.module]?.description ?? ""),
+    scope: tr(MODULE_META[r.module]?.scope ?? ""),
     icon: getModuleIcon(r.module, r.module_name),
     permissions: r.permissions.map(toPermission),
   }));
@@ -30,9 +31,9 @@ export function buildCatalog({ resources = [], custom = [] } = {}, language = "e
   if (custom.length) {
     modules.push({
       key: "other",
-      label: "Other",
-      description: "Standalone screens",
-      scope: "Standalone screens",
+      label: tr("Other"),
+      description: tr("Standalone screens"),
+      scope: tr("Standalone screens"),
       icon: Layers,
       permissions: custom.map((c) => ({ id: c.id, key: c.name, action: "custom", label: localized(c.label, c.name, language), description: "" })),
     });
@@ -57,7 +58,7 @@ export function splitCatalog(modules) {
 
 export const permissionKeys = (modules) => modules.flatMap((m) => m.permissions.map((p) => p.key));
 
-export const moduleStatus = (granted, total) => (granted === 0 ? "None" : granted === total ? "Full" : `${granted}/${total}`);
+export const moduleStatus = (granted, total) => (granted === 0 ? tr("None") : granted === total ? tr("Full") : `${granted}/${total}`);
 
 // How much of each module (and of everything) a role has been granted.
 export function summarizeModules(modules, keys) {

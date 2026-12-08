@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { RotateCcw } from "lucide-react";
@@ -45,19 +46,19 @@ export default function RolesToolbar({ filters, busy }) {
         onChange={(e) => setText(e.target.value)}
         onClear={clearSearch}
         loading={busy}
-        placeholder="Search roles by name..."
+        placeholder={tr("Search roles by name...")}
         shortcut={SHORTCUT}
       />
 
-      <Tabs variant="segmented" items={VIEW_MODES} value={showAll ? "all" : "paged"} onChange={(v) => setShowAll(v === "all")} />
+      <Tabs variant="segmented" items={VIEW_MODES.map((m) => ({ ...m, label: tr(m.label) }))} value={showAll ? "all" : "paged"} onChange={(v) => setShowAll(v === "all")} />
 
       <AnimatePresence initial={false}>
         {!showAll && (
           <motion.div key="limit" {...POP} className="w-full sm:w-36">
-            <Select aria-label="Roles per page" value={limit} onChange={(e) => setLimit(Number(e.target.value))}>
+            <Select aria-label={tr("Roles per page")} value={limit} onChange={(e) => setLimit(Number(e.target.value))}>
               {ROLE_LIMITS.map((n) => (
                 <option key={n} value={n}>
-                  {n} per page
+                  {n}{" "}{tr("per page")}
                 </option>
               ))}
             </Select>
@@ -66,7 +67,7 @@ export default function RolesToolbar({ filters, busy }) {
         {active && (
           <motion.div key="reset" {...POP}>
             <Button variant="secondary" leftIcon={<RotateCcw className="h-4 w-4" />} onClick={reset}>
-              Reset
+              {tr("Reset")}
             </Button>
           </motion.div>
         )}

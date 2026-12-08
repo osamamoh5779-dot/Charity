@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { Settings } from "lucide-react";
 import Avatar from "@/Components/ui/Avatar";
 
@@ -25,7 +26,7 @@ export function ChangesCell({ changes, failed }) {
       {shown.map((c) => (
         <ChangeLine key={c.field} change={c} failed={failed} />
       ))}
-      {more > 0 && <span className="text-[10px] text-ink-secondary">+{more} more</span>}
+      {more > 0 && <span className="text-[10px] text-ink-secondary">+{more}{" "}{tr("more")}</span>}
     </div>
   );
 }
@@ -43,7 +44,7 @@ export function UserCell({ user }) {
               : "text-[10px] font-medium text-ink-secondary"
           }
         >
-          {user.sub ?? user.role}
+          {tr(user.sub ?? user.role)}
         </p>
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
 import { cn } from "@/utils/cn";
@@ -65,7 +66,7 @@ export default function Modal({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={tr("Close")}
             className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent text-ink-secondary transition hover:bg-card-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-primary-light"
           >
             <X aria-hidden="true" className="h-4 w-4" />

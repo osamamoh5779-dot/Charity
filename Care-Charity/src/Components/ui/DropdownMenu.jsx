@@ -1,10 +1,11 @@
+import { tr } from "@/i18n";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/utils/cn";
 
 const MENU_WIDTH = 192;
 
-export default function DropdownMenu({ label = "More actions", trigger: Trigger, items, className }) {
+export default function DropdownMenu({ label = tr("More actions"), trigger: Trigger, items, className }) {
   const [pos, setPos] = useState(null);
   const btnRef = useRef(null);
   const menuRef = useRef(null);

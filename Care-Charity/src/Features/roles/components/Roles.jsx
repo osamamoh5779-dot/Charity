@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useCallback, useMemo } from "react";
 import { useNavigate } from "react-router";
 import { Plus } from "lucide-react";
@@ -32,7 +33,7 @@ export default function Roles() {
   const loadAllRoles = useLoadAllRoles(filters.search);
   const exporter = useTableExport({
     filename: "roles",
-    title: "Roles & Permissions",
+    title: tr("Roles & Permissions"),
     columns: visibility.visible,
     load: async () => (await loadAllRoles()).map((role) => ({ ...role, summary: summarizeModules(modules, role.permissions) })),
   });
@@ -41,14 +42,14 @@ export default function Roles() {
     <div className="p-6 space-y-6">
       <PageHeader
         breadcrumb={["System", "Roles & Permissions"]}
-        title="Roles & Permissions"
-        description="Define roles and control what each one is allowed to do across the platform"
+        title={tr("Roles & Permissions")}
+        description={tr("Define roles and control what each one is allowed to do across the platform")}
         actions={
           <>
             <ExportMenu visibility={visibility} exporter={exporter} disabled={list.loading || list.roles.length === 0} />
             {list.flags.is_store && (
               <Button leftIcon={<Plus className="h-4 w-4" />} onClick={openCreate}>
-                New Role
+                {tr("New Role")}
               </Button>
             )}
           </>

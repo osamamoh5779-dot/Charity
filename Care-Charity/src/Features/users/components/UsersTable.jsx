@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { Pencil, RotateCcw, Trash2, UserCheck, UserX } from "lucide-react";
 import { cn } from "@/utils/cn";
 import Avatar from "@/Components/ui/Avatar";
@@ -20,7 +21,7 @@ import { TYPE_META, typeLabel } from "../constants";
 const Dash = () => <span className="text-ink-muted">—</span>;
 
 function RoleBadges({ user }) {
-  if (user.type === "super_admin") return <span className="text-ink-muted">All access</span>;
+  if (user.type === "super_admin") return <span className="text-ink-muted">{tr("All access")}</span>;
   if (user.roles.length === 0) return <Dash />;
   const shown = user.roles.slice(0, 2);
   const extra = user.roles.length - shown.length;
@@ -44,12 +45,12 @@ function StatusBadge({ user }) {
   if (user.deleted)
     return (
       <Badge variant="danger" size="sm" dot>
-        Deleted
+        {tr("Deleted")}
       </Badge>
     );
   return (
     <Badge variant={user.active ? "success" : "neutral"} size="sm" dot>
-      {user.active ? "Active" : "Inactive"}
+      {user.active ? tr("Active") : tr("Inactive")}
     </Badge>
   );
 }
@@ -76,9 +77,9 @@ export default function UsersTable({
       <TableHeader>
         <tr>
           {USER_COLUMNS.filter((c) => isVisible(c.key)).map((c) => (
-            <TableHead key={c.key}>{c.header}</TableHead>
+            <TableHead key={c.key}>{tr(c.header)}</TableHead>
           ))}
-          <TableHead align="end">Actions</TableHead>
+          <TableHead align="end">{tr("Actions")}</TableHead>
         </tr>
       </TableHeader>
 
@@ -86,13 +87,13 @@ export default function UsersTable({
         {loading ? (
           <TableLoading rows={6} columns={colSpan} />
         ) : error ? (
-          <TableEmpty colSpan={colSpan} title="Couldn't load users" description={error}>
+          <TableEmpty colSpan={colSpan} title={tr("Couldn't load users")} description={error}>
             <Button variant="secondary" size="sm" onClick={onRetry}>
-              Retry
+              {tr("Retry")}
             </Button>
           </TableEmpty>
         ) : users.length === 0 ? (
-          <TableEmpty colSpan={colSpan} title="No users found" description="Try changing the search or the filters." />
+          <TableEmpty colSpan={colSpan} title={tr("No users found")} description={tr("Try changing the search or the filters.")} />
         ) : (
           users.map((user) => {
             const busy = busyId === user.id;
@@ -105,7 +106,7 @@ export default function UsersTable({
                       <Avatar name={user.name} src={user.avatar} tone="primary" online={user.active && !user.deleted} />
                       <div className="min-w-0">
                         <b className="block truncate text-ink-strong">{user.name}</b>
-                        <small className="block truncate text-ink-muted">{user.email || "No email"}</small>
+                        <small className="block truncate text-ink-muted">{user.email || tr("No email")}</small>
                       </div>
                     </div>
                   </TableCell>
@@ -116,7 +117,7 @@ export default function UsersTable({
                 {isVisible("type") && (
                   <TableCell>
                     <Badge variant={TYPE_META[user.type]?.variant ?? "neutral"} size="sm" icon={Icon}>
-                      {typeLabel(user.type)}
+                      {tr(typeLabel(user.type))}
                     </Badge>
                   </TableCell>
                 )}
@@ -141,17 +142,17 @@ export default function UsersTable({
                   <div className="flex items-center justify-end gap-1">
                     {user.deleted ? (
                       can("is_restore") && (
-                        <IconButton icon={RotateCcw} label="Restore user" disabled={busy} onClick={() => onRestore(user)} />
+                        <IconButton icon={RotateCcw} label={tr("Restore user")} disabled={busy} onClick={() => onRestore(user)} />
                       )
                     ) : (
                       <>
                         {can("is_update") && (
-                          <IconButton icon={Pencil} label="Edit user" disabled={busy} onClick={() => onEdit(user)} />
+                          <IconButton icon={Pencil} label={tr("Edit user")} disabled={busy} onClick={() => onEdit(user)} />
                         )}
                         {can("is_status") && (
                           <IconButton
                             icon={user.active ? UserX : UserCheck}
-                            label={user.active ? "Deactivate user" : "Activate user"}
+                            label={user.active ? tr("Deactivate user") : tr("Activate user")}
                             disabled={busy}
                             onClick={() => onToggle(user)}
                           />
@@ -159,7 +160,7 @@ export default function UsersTable({
                         {can("is_delete") && (
                           <IconButton
                             icon={Trash2}
-                            label="Delete user"
+                            label={tr("Delete user")}
                             variant="danger"
                             disabled={busy}
                             onClick={() => onDelete(user)}

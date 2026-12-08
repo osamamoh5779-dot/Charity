@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { Navigate, Outlet, useLocation } from "react-router";
 import Button from "@/components/ui/Button";
 import InfoBanner from "@/components/ui/InfoBanner";
@@ -15,9 +16,9 @@ function SessionError() {
       <div className="w-full max-w-sm space-y-4">
         <InfoBanner variant="error">{error}</InfoBanner>
         <div className="flex gap-2">
-          <Button onClick={reload}>Try again</Button>
+          <Button onClick={reload}>{tr("Try again")}</Button>
           <Button variant="secondary" onClick={signOut}>
-            Sign out
+            {tr("Sign out")}
           </Button>
         </div>
       </div>

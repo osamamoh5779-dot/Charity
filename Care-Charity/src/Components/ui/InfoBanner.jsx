@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
  
 import {
   Info,
@@ -66,7 +67,7 @@ export default function InfoBanner({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Dismiss"
+          aria-label={tr("Dismiss")}
           className="shrink-0 w-5 h-5 rounded-md inline-flex items-center justify-center opacity-70 hover:opacity-100 hover:bg-white/10 transition cursor-pointer"
         >
           <X aria-hidden="true" className="w-3.5 h-3.5" />
